@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ATLANDIS — Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #0a1628;
+    --ink-soft: #475569;
+    --ink-muted: #94a3b8;
+    --cyan: #0284c7;
+    --cyan-bright: #0ea5e9;
+    --teal: #0d9488;
+    --line: rgba(15, 23, 42, 0.08);
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* 1. Subtle Geodesic Triangular Mesh on Pure White */
+  #mesh-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Minimal technical hairline frame */
+  .tech-frame {
+    position: fixed;
+    inset: 24px;
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.5s var(--ease);
+  }
+  .tech-frame::before,
+  .tech-frame::after {
+    content: '';
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: rgba(2, 132, 199, 0.42);
+    border-style: solid;
+  }
+  .tech-frame::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+  .tech-frame::after  { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+
+  /* 2. Real-time Three.js 3D Stage */
+  #stage-3d {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s var(--ease);
+    cursor: grab;
+  }
+  #stage-3d.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #stage-3d:active { cursor: grabbing; }
+
+  /* 3. Top Progress & Minimal Chrome */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(15, 23, 42, 0.045);
+    z-index: 20;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 50%;
+    background: linear-gradient(90deg, var(--cyan), var(--teal));
+    transition: width 0.75s var(--ease);
+  }
+
+  .top-bar {
+    position: fixed;
+    top: 38px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 15;
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease);
+  }
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: var(--ink);
+  }
+  .brand-tri { width: 12px; height: 12px; }
+  .top-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  /* 4. Slides */
+  .slides-root {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease);
+  }
+  body.ui-hidden .slides-root,
+  body.ui-hidden .top-bar,
+  body.ui-hidden .tech-frame {
+    opacity: 0;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 96px 72px 86px 72px;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px);
+    transition: opacity 0.65s var(--ease), transform 0.75s var(--ease), visibility 0.65s;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .slide.exit-up {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+
+  .slide .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.75s var(--ease), transform 0.8s var(--ease);
+  }
+  .slide.active .reveal { opacity: 1; transform: translateY(0); }
+  /* Overview: text is revealed by the camera timeline (cue-on), not on slide activation */
+  .ov-row.show { opacity: 1; visibility: visible; }
+  body.ui-hidden .ov-row { opacity: 0; }
+  .ov-row .ov-item {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 0.6s var(--ease), transform 0.7s var(--ease);
+  }
+  .ov-row .ov-item.cue-on { opacity: 1; transform: translateY(0); }
+  .ov-row .ov-item.cue-on .ov-line::after { transform: scaleX(1); }
+  .ov-row .ov-item.cue-on.dim { opacity: 0.32; }
+  .ov-row .ov-item.dim .ov-line::after { transform: scaleX(0); }
+
+  /* Feature slides: the function row folds into a compact vertical chapter index under the title */
+  body.feature-mode .ov-row {
+    left: 72px; right: auto; bottom: auto; top: 360px; margin: 0;
+    width: 260px; grid-template-columns: 1fr; gap: 14px;
+  }
+  body.feature-mode .ov-row .ov-item { flex-direction: row; align-items: baseline; gap: 14px; padding-top: 12px; }
+  body.feature-mode .ov-row .ov-name { font-size: 15px; }
+  body.feature-mode .ov-row .ov-line::after { width: 24px; }
+  @media (max-width: 760px) { body.feature-mode .ov-row { display: none; } }
+
+  /* Education: CSS3D screen layer + species ladder */
+  #screenCssLayer { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  #screenCssLayer iframe { border: 0; background: #e6f5f6; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); }
+  #screenCssLayer iframe.show { opacity: 1; }
+  .tier-row {
+    position: fixed; left: 0; right: 0; bottom: 104px; margin: 0 auto;
+    width: calc(100% - 144px); max-width: 900px; z-index: 11;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px;
+    opacity: 0; visibility: hidden; transform: translateY(12px);
+    transition: opacity 0.6s var(--ease), transform 0.7s var(--ease), visibility 0.6s;
+  }
+  .tier-row.show { opacity: 1; visibility: visible; transform: translateY(0); }
+  /* Education sits over the dark deck: frosted white plates keep the text readable */
+  .tier-row { padding: 6px 24px 14px; background: rgba(255,255,255,0.88); backdrop-filter: blur(10px); border: 1px solid var(--line); }
+  body.edu-mode .slide[data-scene="edu"] .feat-col { padding: 18px 24px 20px; background: rgba(255,255,255,0.88); backdrop-filter: blur(10px); border: 1px solid var(--line); }
+  body.ui-hidden .tier-row { opacity: 0; }
+  .tier {
+    all: unset; cursor: pointer; position: relative;
+    display: flex; align-items: baseline; gap: 12px; padding-top: 14px;
+    border-top: 1px solid var(--line); color: var(--ink-muted);
+    transition: color 0.3s ease;
+  }
+  .tier::after {
+    content: ''; position: absolute; top: -1px; left: 0; width: 0; height: 1px;
+    background: var(--teal); transition: width 0.5s var(--ease);
+  }
+  .tier.active { color: var(--ink); }
+  .tier.active::after { width: 44px; }
+  .tier-n { font-family: var(--font-mono); font-size: 22px; font-weight: 600; color: inherit; }
+  .tier.active .tier-n { color: var(--teal); }
+  .tier-n::after { content: ' ×'; font-size: 11px; letter-spacing: 0.1em; }
+  .tier-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .tier:hover { color: var(--ink-soft); }
+  @media (max-width: 760px) { .tier-row { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+
+  /* ---------- CLOSING SLIDE ---------- */
+  .slide-end { align-items: flex-start; justify-content: center; padding-top: 104px; text-align: center; }
+  .end-col { display: flex; flex-direction: column; align-items: center; }
+  .end-eyebrow {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.42em; color: var(--cyan); margin-bottom: 18px; padding-left: 0.42em;
+  }
+  .end-title {
+    font-family: var(--font-display); font-size: clamp(34px, 4.2vw, 58px);
+    font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; color: var(--ink);
+  }
+  .end-title em { font-style: normal; color: var(--cyan); }
+  .end-thanks {
+    display: inline-flex; align-items: center; gap: 14px; margin-top: 22px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-muted);
+  }
+  .end-line { width: 28px; height: 1px; background: var(--ink-muted); opacity: 0.6; }
+  .slide.active .reveal.ed1 { transition-delay: 1.0s; }
+  .slide.active .reveal.ed2 { transition-delay: 1.25s; }
+  .slide.active .reveal.ed3 { transition-delay: 1.7s; }
+
+  /* ---------- FEATURE SLIDES (01 / 02 / 03) ---------- */
+  .slide-feature { align-items: flex-start; padding-top: 112px; }
+  .feat-col { max-width: 300px; }
+  .feat-eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan);
+    margin-bottom: 16px;
+  }
+  .feat-eyebrow-line { width: 28px; height: 1px; background: var(--cyan); }
+  .feat-title {
+    font-family: var(--font-display); font-size: clamp(26px, 2.6vw, 36px);
+    font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; color: var(--ink);
+  }
+  .feat-title em { font-style: normal; color: var(--cyan); }
+  .slide.active .reveal.fd1 { transition-delay: 0.9s; }
+  .slide.active .reveal.fd2 { transition-delay: 1.1s; }
+  .slide.active .reveal.d1 { transition-delay: 0.08s; }
+  .slide.active .reveal.d2 { transition-delay: 0.18s; }
+  .slide.active .reveal.d3 { transition-delay: 0.30s; }
+  .slide.active .reveal.d4 { transition-delay: 0.42s; }
+  .slide.active .reveal.d5 { transition-delay: 0.54s; }
+  .slide.active .reveal.d6 { transition-delay: 0.66s; }
+
+  /* ---------- SLIDE 01: PURE WHITE COVER ---------- */
+  .slide-cover {
+    justify-content: center;
+    text-align: center;
+  }
+  .cover-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: auto;
+  }
+  .cover-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 24px;
+  }
+  .cover-title {
+    font-family: var(--font-display);
+    font-size: clamp(68px, 10vw, 128px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 0.95;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .cover-rule {
+    width: 44px;
+    height: 2px;
+    background: var(--cyan);
+    margin-bottom: 24px;
+  }
+  .cover-sub {
+    font-family: var(--font-display);
+    font-size: clamp(16px, 1.7vw, 21px);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- SLIDE 02: OVERVIEW — base centred, 3 functions in one quiet row ---------- */
+  .ov-row {
+    position: fixed; left: 0; right: 0; bottom: 112px; margin: 0 auto;
+    width: calc(100% - 144px);
+    max-width: 1040px;
+    z-index: 11; pointer-events: none;
+    opacity: 0; visibility: hidden; transition: opacity 0.5s var(--ease), visibility 0.5s;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 56px;
+  }
+  .ov-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 18px;
+  }
+  .ov-line {
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--line);
+  }
+  .ov-line::after {          /* accent that draws in when the item is cued */
+    content: ''; position: absolute; inset: 0 auto 0 0; width: 44px;
+    background: var(--cyan);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.6s var(--ease) 0.1s;
+  }
+  .ov-item.teal .ov-line::after { background: var(--teal); }
+  .ov-idx {
+    font-family: var(--font-mono);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.16em;
+    color: var(--cyan);
+  }
+  .ov-item.teal .ov-idx { color: var(--teal); }
+  .ov-name {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 1.7vw, 23px); font-weight: 600;
+    letter-spacing: -0.01em; color: var(--ink);
+  }
+  @media (max-width: 760px) {
+    .ov-row { grid-template-columns: 1fr; gap: 18px; }
+  }
+
+  /* ---------- CONTENT PAGES (2D; the 3D stage is hidden) ---------- */
+  .slide-page { align-items: stretch; padding: 104px 72px 100px; }
+  .page {
+    width: 100%; max-width: 1280px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: clamp(20px, 3.4vh, 44px); min-height: 0;
+  }
+  .page-head { display: flex; flex-direction: column; }
+  .page-title {
+    font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 48px);
+    font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; color: var(--ink);
+  }
+  .page-title em, .problem-q em { font-style: normal; color: var(--cyan); }
+  .page-lead { margin-top: 14px; max-width: 760px; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.6; color: var(--ink-soft); }
+  .page-body { flex: 1; min-height: 0; }
+  .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
+  .split.rev { grid-template-columns: 1.15fr 1fr; }
+  .split .ph { aspect-ratio: 4 / 3; max-height: 54vh; }
+  .body-text { font-size: clamp(14px, 1.1vw, 16.5px); line-height: 1.65; color: var(--ink-soft); }
+  .points { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+  .points li { position: relative; padding-left: 26px; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.5; color: var(--ink); }
+  .points li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 14px; height: 1px; background: var(--cyan); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+  .stat { border-top: 1px solid var(--line); padding-top: 14px; }
+  .stat-n { font-family: var(--font-display); font-size: clamp(28px, 3vw, 44px); font-weight: 600; letter-spacing: -0.03em; color: var(--cyan); }
+  .stat-l { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+  .source { margin-top: 22px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--ink-muted); }
+
+  /* Placeholders. Images: put an <img> (or <video>) inside a .ph and it fills the box, label disappears.
+     Text: anything wrapped in .tbd is highlighted until you replace it and drop the class. */
+  .ph {
+    position: relative; width: 100%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px dashed rgba(2, 132, 199, 0.4);
+    background: repeating-linear-gradient(135deg, rgba(2,132,199,0.04) 0 10px, transparent 10px 20px), #ffffff;
+  }
+  .ph::after {
+    content: attr(data-label); padding: 0 12px; text-align: center;
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan);
+  }
+  .ph img, .ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ph:has(img), .ph:has(video) { border: 1px solid var(--line); background: #f8fafc; }
+  .ph:has(img)::after, .ph:has(video)::after { content: none; }
+  .tbd { background: rgba(2, 132, 199, 0.07); box-shadow: inset 0 -1px 0 rgba(2, 132, 199, 0.35); padding: 0 3px; }
+
+  /* Team */
+  .team { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(16px, 2vw, 32px); }
+  .member { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .member .ph { width: min(100%, 34vh); aspect-ratio: 1 / 1; border-radius: 50%; }
+  .member .ph img[src*="wilson"] { object-position: 50% 12%; }
+  .member .ph img[src*="yori"] { object-fit: contain; padding: 9%; background: #ffffff; }
+  .member-name { margin-top: 20px; font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .member-full { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .member-tags { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .member-tags span { padding: 3px 9px; border: 1px solid rgba(2,132,199,0.25); background: rgba(2,132,199,0.05); font-family: var(--font-mono); font-size: 11px; color: var(--cyan); }
+
+  /* Cards (sea animals) */
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2vw, 28px); }
+  .card .ph { aspect-ratio: 4 / 3; max-height: 30vh; }
+  .card-name { margin-top: 14px; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+  .card-text { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+
+  /* Competitor table */
+  .cmp { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1vw, 15px); }
+  .cmp th {
+    text-align: left; padding: 0 16px 12px; border-bottom: 1px solid rgba(15,23,42,0.16);
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--ink-muted);
+  }
+  .cmp td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.5; color: var(--ink-soft); }
+  .cmp td.prod { font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--ink); }
+  .cmp .ph { width: 92px; height: 60px; }
+  .cmp .ph::after { font-size: 9px; letter-spacing: 0.14em; }
+  .cmp tr.ours td { background: rgba(2, 132, 199, 0.05); color: var(--ink); }
+  .cmp tr.ours td.prod { color: var(--cyan); }
+
+  /* Problem statement */
+  .problem { margin: auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .problem .feat-eyebrow { margin-bottom: 26px; }
+  .problem-q { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 52px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.18; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 40px; }
+  .chip { padding: 10px 16px; border: 1px solid var(--line); background: #ffffff; font-size: 14px; color: var(--ink-soft); }
+  .chip b { margin-right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--cyan); }
+
+  /* Demo */
+  .demo-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .demo-wrap .ph { width: min(100%, calc(60vh * 16 / 9)); aspect-ratio: 16 / 9; }
+  .slide.active .demo-wrap .ph { pointer-events: auto; }
+  .demo-wrap .ph video { object-fit: contain; background: #000; }
+
+  /* Future plan timeline */
+  .timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(18px, 2.4vw, 36px); padding-top: 34px; }
+  .timeline::before { content: ''; position: absolute; top: 6px; left: 0; right: 0; height: 1px; background: rgba(15,23,42,0.14); }
+  .phase { position: relative; }
+  .phase::before {
+    content: ''; position: absolute; top: -34px; left: 0; width: 11px; height: 11px;
+    border: 1.5px solid var(--cyan); background: #ffffff; transform: rotate(45deg);
+  }
+  .phase-idx { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: var(--cyan); }
+  .phase-when { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--ink-muted); }
+  .phase-title { margin-top: 12px; font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .phase-text { margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+  .phase .ph { margin-top: 16px; aspect-ratio: 16 / 10; max-height: 22vh; }
+
+  @media (max-width: 960px) {
+    .split, .split.rev { grid-template-columns: 1fr; }
+    .team { grid-template-columns: repeat(3, 1fr); }
+    .cards, .timeline { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* 5. Bottom Controls Dock */
+  .bottom-dock {
+    position: fixed;
+    bottom: 32px;
+    left: 48px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .dock-hint {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: opacity 0.35s ease;
+  }
+  body.ui-hidden .dock-hint { opacity: 0; }
+
+  .dock-hint kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 3px;
+    color: var(--ink-soft);
+    background: #ffffff;
+  }
+
+  .nav-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+  .nav-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 9px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: rgba(2, 132, 199, 0.08);
+    color: var(--cyan);
+  }
+  .nav-btn.active {
+    background: var(--ink);
+    color: #ffffff;
+  }
+  .nav-btn:disabled { opacity: 0.26; cursor: default; }
+  .nav-sep { width: 1px; height: 15px; background: var(--line); margin: 0 2px; }
+  .slide-counter {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    padding: 0 8px;
+  }
+  .slide-counter span { color: var(--ink-muted); font-weight: 400; }
+
+  @media (max-width: 960px) {
+    .slide { padding: 84px 28px 80px; }
+    .top-bar { left: 24px; right: 24px; }
+    .bottom-dock { left: 24px; right: 24px; }
+    .dock-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Subtle Geodesic Triangular Mesh Background -->
+<canvas id="mesh-bg"></canvas>
+
+<!-- Interactive 3D Stage (Hidden on Slide 01, Cinematics Reveal on Slide 02) -->
+<div id="stage-3d"></div>
+<!-- CSS3D layer: the result page (an iframe) laid exactly onto the console's screen -->
+<div id="screenCssLayer"></div>
+
+<div class="tech-frame"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<header class="top-bar">
+  <div class="brand-mark">
+    <svg class="brand-tri" viewBox="0 0 16 16" fill="none">
+      <polygon points="8,1.5 14.5,13.5 1.5,13.5" stroke="#0284c7" stroke-width="1.4" fill="rgba(14,165,233,0.10)"/>
+      <circle cx="8" cy="9.5" r="1.4" fill="#0284c7"/>
+    </svg>
+    ATLANDIS
+  </div>
+  <div class="top-meta" id="topMeta">ISDN 2001</div>
+</header>
+
+<main class="slides-root">
+
+  <!-- Each slide's data-scene drives the 3D stage: "cover"/"page" = 2D (stage hidden),
+       anything else is a 3D scene. data-chapter is shown top-right. Order can be changed freely. -->
+
+  <!-- COVER -->
+  <section class="slide slide-cover active" data-scene="cover" data-chapter="">
+    <div class="cover-wrap">
+      <div class="cover-eyebrow reveal d1">Coastal Robotics System</div>
+      <h1 class="cover-title reveal d2">ATLANDIS</h1>
+      <div class="cover-rule reveal d3"></div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Team">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Team</div>
+        <h2 class="page-title reveal d2">The people behind <em>ATLANDIS</em>.</h2>
+      </header>
+      <div class="page-body team" style="align-content: center;">
+        <div class="member reveal d2"><div class="ph"><img src="./assets/team/hannah.jpg" alt="Hannah" /></div><div class="member-name">Hannah</div><div class="member-full">ZHU Ruihan</div><div class="member-tags"><span>#UI/UX</span><span>#software</span></div></div>
+        <div class="member reveal d3"><div class="ph"><img src="./assets/team/wilson.png" alt="Wilson" /></div><div class="member-name">Wilson</div><div class="member-full">TANG Man Hei</div><div class="member-tags"><span>#software</span><span>#mechanics</span></div></div>
+        <div class="member reveal d4"><div class="ph"><img src="./assets/team/charlie.jpg" alt="Charlie" /></div><div class="member-name">Charlie</div><div class="member-full">SI Hangzheng</div><div class="member-tags"><span>#electronics</span><span>#hardware</span></div></div>
+        <div class="member reveal d5"><div class="ph"><img src="./assets/team/yori.jpg" alt="Yori" /></div><div class="member-name">Yori</div><div class="member-full">LIANG Tong Tong</div><div class="member-tags"><span>#design</span><span>#mechanics</span></div></div>
+        <div class="member reveal d6"><div class="ph"><img src="./assets/team/bailey.jpg" alt="Bailey" /></div><div class="member-name">Bailey</div><div class="member-full">CHEN Hei Yin</div><div class="member-tags"><span>#design</span><span>#hardware</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKGROUND RESEARCH (3–4 min) · 01 BEACH LITTER -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 01</div>
+        <h2 class="page-title reveal d2">Beach <em>litter</em>.</h2>
+      </header>
+      <div class="page-body split">
+        <div class="reveal d3">
+          <p class="body-text"><span class="tbd">Key finding about beach litter — what it is, where it comes from, why it matters.</span></p>
+          <div class="stats">
+            <div class="stat"><div class="stat-n"><span class="tbd">00%</span></div><div class="stat-l"><span class="tbd">What this number means</span></div></div>
+            <div class="stat"><div class="stat-n"><span class="tbd">000 t</span></div><div class="stat-l"><span class="tbd">What this number means</span></div></div>
+            <div class="stat"><div class="stat-n"><span class="tbd">0 / 0</span></div><div class="stat-l"><span class="tbd">What this number means</span></div></div>
+          </div>
+          <div class="source">Source: <span class="tbd">reference</span></div>
+        </div>
+        <div class="ph reveal d4" data-label="Image · Beach litter"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKGROUND RESEARCH · 02 ECO-EDUCATION -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 02</div>
+        <h2 class="page-title reveal d2">Eco-<em>education</em>.</h2>
+      </header>
+      <div class="page-body split rev">
+        <div class="ph reveal d3" data-label="Image · Eco-education"></div>
+        <div class="reveal d4">
+          <p class="body-text"><span class="tbd">Key finding about eco-education — current situation, gaps, opportunity.</span></p>
+          <ul class="points">
+            <li><span class="tbd">Point one</span></li>
+            <li><span class="tbd">Point two</span></li>
+            <li><span class="tbd">Point three</span></li>
+          </ul>
+          <div class="source">Source: <span class="tbd">reference</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKGROUND RESEARCH · 03 SEA ANIMALS -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 03</div>
+        <h2 class="page-title reveal d2">Sea <em>animals</em>.</h2>
+        <p class="page-lead reveal d2"><span class="tbd">One line on how litter affects local marine life.</span></p>
+      </header>
+      <div class="page-body cards">
+        <div class="card reveal d3"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
+        <div class="card reveal d4"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
+        <div class="card reveal d5"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
+        <div class="card reveal d6"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKGROUND RESEARCH · 04 COMPETITORS -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 04</div>
+        <h2 class="page-title reveal d2">Existing <em>solutions</em>.</h2>
+      </header>
+      <div class="page-body reveal d3">
+        <table class="cmp">
+          <thead><tr><th></th><th>Product</th><th>Approach</th><th>Strengths</th><th>Limitations</th></tr></thead>
+          <tbody>
+            <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor A</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
+            <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor B</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
+            <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor C</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
+            <tr class="ours"><td><div class="ph" data-label="Img"></div></td><td class="prod">ATLANDIS</td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM STATEMENT (0.5 min) -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Problem Statement">
+    <div class="problem">
+      <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Problem Statement<span class="feat-eyebrow-line"></span></div>
+      <h2 class="problem-q reveal d2">How might we <span class="tbd">…</span><br />so that <em><span class="tbd">…</span></em>?</h2>
+      <div class="chips reveal d4">
+        <div class="chip"><b>01</b><span class="tbd">Pain point</span></div>
+        <div class="chip"><b>02</b><span class="tbd">Pain point</span></div>
+        <div class="chip"><b>03</b><span class="tbd">Pain point</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BASE INTRO (3–4 min) · OVERVIEW (camera "rise" + 360 orbit; base centred, 3 functions along the bottom) -->
+  <section class="slide slide-overview" data-scene="overview" data-chapter="Base Intro"></section>
+
+  <!-- 01 ROBOT CONTROL (camera pushes onto the deck; 3D callouts; live robot feed) -->
+  <section class="slide slide-feature" data-scene="control" data-chapter="Base Intro">
+    <div class="feat-col">
+      <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>01 / Robot Control</div>
+      <h2 class="feat-title reveal fd2">One stick.<br /><em>Many</em> robots.</h2>
+    </div>
+  </section>
+
+  <!-- 02 BEACH CLEAN-UP (robot's first appearance: doors open, roll-out, pick up debris) -->
+  <section class="slide slide-feature" data-scene="clean" data-chapter="Base Intro">
+    <div class="feat-col">
+      <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>02 / Beach Clean-up</div>
+      <h2 class="feat-title reveal fd2">Roll out.<br /><em>Clean</em> up.</h2>
+    </div>
+  </section>
+
+  <!-- 03 EDUCATION (camera onto the console screen; the clean-up result plays on it) -->
+  <section class="slide slide-feature" data-scene="edu" data-chapter="Base Intro">
+    <div class="feat-col">
+      <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>03 / Education</div>
+      <h2 class="feat-title reveal fd2">Clean more.<br /><em>Discover</em> more.</h2>
+    </div>
+  </section>
+
+  <!-- DEMO: put a <video src="..." controls></video> inside the .ph -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Demo">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Demo</div>
+        <h2 class="page-title reveal d2">See it <em>in action</em>.</h2>
+      </header>
+      <div class="page-body demo-wrap reveal d3">
+        <div class="ph" data-label="Video · Demo (16:9)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FUTURE PLAN (2 min) -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Future Plan">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Future Plan</div>
+        <h2 class="page-title reveal d2">What comes <em>next</em>.</h2>
+      </header>
+      <div class="page-body timeline">
+        <div class="phase reveal d3"><div class="phase-idx">PHASE 01</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
+        <div class="phase reveal d4"><div class="phase-idx">PHASE 02</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
+        <div class="phase reveal d5"><div class="phase-idx">PHASE 03</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
+        <div class="phase reveal d6"><div class="phase-idx">PHASE 04</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING (wide shot: base + parked robot, slow endless orbit, tagline) -->
+  <section class="slide slide-end" data-scene="end" data-chapter="">
+    <div class="end-col">
+      <div class="end-eyebrow reveal ed1">ATLANDIS</div>
+      <h2 class="end-title reveal ed2">Cleaner beaches.<br /><em>Curious</em> minds.</h2>
+      <div class="end-thanks reveal ed3"><span class="end-line"></span>Thank you<span class="end-line"></span></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Education: bottles -> species ladder (click a tier to replay it on the console screen) -->
+<div class="tier-row" id="tierRow">
+  <button class="tier" data-n="1"><span class="tier-n">1</span><span class="tier-name">Hermit Crab</span></button>
+  <button class="tier" data-n="3"><span class="tier-n">3</span><span class="tier-name">Sand Star</span></button>
+  <button class="tier" data-n="5"><span class="tier-n">5</span><span class="tier-name">Spotted Jellyfish</span></button>
+  <button class="tier" data-n="7"><span class="tier-n">7</span><span class="tier-name">Painted Sweetlips</span></button>
+</div>
+
+<!-- Function index row: cued in on the overview, then stays as a chapter index (active item lit) -->
+<div class="ov-row" id="fnRow">
+  <div class="ov-item">
+    <span class="ov-line"></span>
+    <span class="ov-idx">01</span>
+    <div class="ov-name">Robot Control</div>
+  </div>
+  <div class="ov-item">
+    <span class="ov-line"></span>
+    <span class="ov-idx">02</span>
+    <div class="ov-name">Beach Clean-up</div>
+  </div>
+  <div class="ov-item teal">
+    <span class="ov-line"></span>
+    <span class="ov-idx">03</span>
+    <div class="ov-name">Education</div>
+  </div>
+</div>
+
+
+<footer class="bottom-dock">
+  <div class="nav-pill">
+    <button class="nav-btn" id="btnPrev" title="Previous (←)">‹</button>
+    <div class="slide-counter" id="slideCounter">01 <span>/ 02</span></div>
+    <button class="nav-btn" id="btnNext" title="Next (→)">›</button>
+    <div class="nav-sep"></div>
+    <button class="nav-btn" id="btnHideUI" title="Toggle UI (H)">3D</button>
+    <button class="nav-btn" id="btnResetCam" title="Replay Camera (R)">↺</button>
+    <button class="nav-btn" id="btnFullscreen" title="Fullscreen (F)">⛶</button>
+  </div>
+</footer>
+
+<script src="./assets/models_bundle.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+
+// ============================================================================
+// 1. Subtle Geodesic Triangular Mesh Background (Pure White)
+// ============================================================================
+const meshCanvas = document.getElementById('mesh-bg');
+const mCtx = meshCanvas.getContext('2d');
+let mw = 0, mh = 0;
+let triPoints = [], triEdges = [];
+const mouseNorm = { x: 0, y: 0, tx: 0, ty: 0 };
+
+function initTriMesh() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  mw = window.innerWidth;
+  mh = window.innerHeight;
+  meshCanvas.width = mw * dpr;
+  meshCanvas.height = mh * dpr;
+  mCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cols = Math.ceil(mw / 155) + 2;
+  const rows = Math.ceil(mh / 135) + 2;
+  const dx = mw / (cols - 2);
+  const dy = mh / (rows - 2);
+
+  triPoints = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ox = (r % 2 === 1 ? dx * 0.5 : 0) + (c - 1) * dx;
+      const oy = (r - 1) * dy;
+      const jx = (Math.sin(r * 12.9898 + c * 78.233) * 43758.5453 % 1) * dx * 0.26;
+      const jy = (Math.cos(r * 39.346 + c * 11.135) * 23421.631 % 1) * dy * 0.26;
+      triPoints.push({
+        bx: ox + jx, by: oy + jy, x: ox + jx, y: oy + jy,
+        phase: r * 0.7 + c * 1.1, amp: 5 + ((r + c) % 4) * 2.2
+      });
+    }
+  }
+
+  triEdges = [];
+  const idx = (r, c) => r * cols + c;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const a = idx(r, c);
+      if (c + 1 < cols) triEdges.push([a, idx(r, c + 1)]);
+      if (r + 1 < rows) {
+        triEdges.push([a, idx(r + 1, c)]);
+        if (r % 2 === 0 && c - 1 >= 0) triEdges.push([a, idx(r + 1, c - 1)]);
+        if (r % 2 === 1 && c + 1 < cols) triEdges.push([a, idx(r + 1, c + 1)]);
+      }
+    }
+  }
+}
+
+function drawTriMesh(t) {
+  mCtx.clearRect(0, 0, mw, mh);
+  mouseNorm.x += (mouseNorm.tx - mouseNorm.x) * 0.05;
+  mouseNorm.y += (mouseNorm.ty - mouseNorm.y) * 0.05;
+
+  for (let i = 0; i < triPoints.length; i++) {
+    const p = triPoints[i];
+    p.x = p.bx + Math.sin(t * 0.42 + p.phase) * p.amp + mouseNorm.x * 9;
+    p.y = p.by + Math.cos(t * 0.36 + p.phase * 1.2) * p.amp + mouseNorm.y * 7;
+  }
+
+  mCtx.lineWidth = 0.75;
+  for (let i = 0; i < triEdges.length; i++) {
+    const a = triPoints[triEdges[i][0]];
+    const b = triPoints[triEdges[i][1]];
+    const mx = (a.x + b.x) * 0.5 / mw;
+    const my = (a.y + b.y) * 0.5 / mh;
+    const edgeFactor = Math.min(1, Math.hypot(mx - 0.5, my - 0.5) * 1.55);
+    const alpha = 0.018 + edgeFactor * 0.062;
+    mCtx.strokeStyle = i % 5 === 0
+      ? `rgba(2, 132, 199, ${alpha * 1.1})`
+      : `rgba(15, 23, 42, ${alpha * 0.75})`;
+    mCtx.beginPath();
+    mCtx.moveTo(a.x, a.y);
+    mCtx.lineTo(b.x, b.y);
+    mCtx.stroke();
+  }
+
+  for (let i = 0; i < triPoints.length; i += 3) {
+    const p = triPoints[i];
+    if (Math.hypot(p.x / mw - 0.5, p.y / mh - 0.5) < 0.30) continue;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.3 + p.phase);
+    mCtx.fillStyle = `rgba(2, 132, 199, ${0.10 + pulse * 0.20})`;
+    mCtx.beginPath();
+    mCtx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
+    mCtx.fill();
+  }
+}
+
+initTriMesh();
+window.addEventListener('pointermove', (e) => {
+  mouseNorm.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseNorm.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// ============================================================================
+// 2. Three.js Pure-White Studio 3D Stage
+// ============================================================================
+const stageEl = document.getElementById('stage-3d');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stageEl.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.05, 100);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 1.6;
+controls.maxDistance = 7.5;
+controls.maxPolarAngle = Math.PI * 0.485;
+
+// Crisp studio 3-point lighting
+scene.add(new THREE.HemisphereLight(0xf8fbff, 0xdce7f2, 1.35));
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
+keyLight.position.set(3.5, 6.2, 4.5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 20;
+keyLight.shadow.camera.left = -3.0;
+keyLight.shadow.camera.right = 3.0;
+keyLight.shadow.camera.top = 3.0;
+keyLight.shadow.camera.bottom = -3.0;
+keyLight.shadow.bias = -0.0004;
+const lightRig = new THREE.Group();
+scene.add(lightRig);
+lightRig.add(keyLight);
+lightRig.add(keyLight.target);
+
+const fillLight = new THREE.DirectionalLight(0xdaf0ff, 0.85);
+fillLight.position.set(-4.5, 3.2, 2.0);
+lightRig.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.95);
+rimLight.position.set(-1.5, 3.5, -5.0);
+lightRig.add(rimLight);
+
+const shadowFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(24, 24),
+  new THREE.ShadowMaterial({ opacity: 0.10 })
+);
+shadowFloor.rotation.x = -Math.PI / 2;
+shadowFloor.receiveShadow = true;
+scene.add(shadowFloor);
+
+// Subtle architectural ground ring under the console
+const groundRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.84, 0.852, 128),
+  new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+);
+groundRing.rotation.x = -Math.PI / 2;
+groundRing.position.y = 0.002;
+scene.add(groundRing);
+
+// Minimal live OLED screen canvas
+const scrCanvas = document.createElement('canvas');
+scrCanvas.width = 1024; scrCanvas.height = 512;
+const scrCtx = scrCanvas.getContext('2d');
+const scrTex = new THREE.CanvasTexture(scrCanvas);
+scrTex.colorSpace = THREE.SRGBColorSpace;
+scrTex.flipY = false;
+
+function drawConsoleScreen(t) {
+  scrCtx.setTransform(2, 0, 0, 2, 0, 0);
+  const w = 512, h = 256;
+  const g = scrCtx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(1, '#eaf5fc');
+  scrCtx.fillStyle = g;
+  scrCtx.fillRect(0, 0, w, h);
+
+  scrCtx.strokeStyle = 'rgba(2, 132, 199, 0.16)';
+  scrCtx.lineWidth = 1;
+  scrCtx.beginPath();
+  scrCtx.moveTo(20, 42); scrCtx.lineTo(w - 20, 42);
+  scrCtx.stroke();
+
+  scrCtx.fillStyle = '#0f172a';
+  scrCtx.font = '700 13px "JetBrains Mono", monospace';
+  scrCtx.textAlign = 'left';
+  scrCtx.fillText('A T L A N D I S', 22, 28);
+
+  scrCtx.fillStyle = '#0284c7';
+  scrCtx.textAlign = 'right';
+  scrCtx.font = '600 11px "JetBrains Mono", monospace';
+  scrCtx.fillText('ONLINE', w - 22, 28);
+
+  for (let r = 1; r <= 3; r++) {
+    const rad = 22 + r * 24 + Math.sin(t * 1.8 - r) * 2.5;
+    scrCtx.strokeStyle = `rgba(2, 132, 199, ${0.32 - r * 0.07})`;
+    scrCtx.lineWidth = 1.4;
+    scrCtx.beginPath();
+    scrCtx.arc(w / 2, h * 0.56, rad, 0, Math.PI * 2);
+    scrCtx.stroke();
+  }
+  scrCtx.fillStyle = '#0284c7';
+  scrCtx.font = '700 22px "Space Grotesk", sans-serif';
+  scrCtx.textAlign = 'center';
+  scrCtx.fillText('READY', w / 2, h * 0.58);
+  scrTex.needsUpdate = true;
+}
+
+// ============================================================================
+// 3. Load Bundled Models (Console shown on Overview; Robot preloaded & hidden)
+// ============================================================================
+function base64ToArrayBuffer(b64) {
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+const loader = new GLTFLoader();
+function loadGLB(key, fallbackUrl) {
+  return new Promise((resolve, reject) => {
+    if (window.ATLANDIS_MODELS && window.ATLANDIS_MODELS[key]) {
+      loader.parse(base64ToArrayBuffer(window.ATLANDIS_MODELS[key]), '', resolve, reject);
+    } else {
+      loader.load(fallbackUrl, resolve, undefined, reject);
+    }
+  });
+}
+
+const baseStage = new THREE.Group();
+scene.add(baseStage);
+
+let consoleRoot = null;
+let crabGroup = new THREE.Group();
+crabGroup.visible = false; // Preloaded for later slides, hidden on Cover & Overview
+scene.add(crabGroup);
+
+async function initModels() {
+  const [consoleGLTF, crabGLTF] = await Promise.all([
+    loadGLB('console_v2', './assets/atlandis_console_v2.glb'),
+    loadGLB('crab', './assets/horseshoe_crab.glb'),
+  ]);
+
+  consoleRoot = consoleGLTF.scene;
+  consoleRoot.traverse((child) => {
+    if (child.isMesh) {
+      child.castShadow = true;
+      child.receiveShadow = true;
+      if (child.name === 'Bay_ViewportGlass' && child.material) {
+        child.material.transparent = true;
+        child.material.opacity = 0.30;
+        child.material.depthWrite = false;
+        child.castShadow = false;
+      }
+      if (child.name === 'OLED_Screen_Display') {
+        const g = child.geometry;
+        g.computeBoundingBox();
+        const bb = g.boundingBox, pos = g.attributes.position, uv = g.attributes.uv;
+        const w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z;
+        for (let i = 0; i < pos.count; i++) {
+          uv.setXY(i, (pos.getX(i) - bb.min.x) / w, (pos.getZ(i) - bb.min.z) / d);
+        }
+        uv.needsUpdate = true;
+        child.material = new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false });
+      }
+    }
+  });
+  baseStage.add(consoleRoot);
+  {
+    // body only: the joystick / buttons stick up above the shell and would inflate the height
+    consoleRoot.updateMatrixWorld(true);
+    const bb = new THREE.Box3();
+    consoleRoot.traverse((c) => { if (c.isMesh && !/joystick|button|crystal/i.test(c.name)) bb.expandByObject(c); });
+    const sz = bb.getSize(new THREE.Vector3());
+    HUD.r = Math.max(sz.x, sz.z) / 2; HUD.h = sz.y;
+    HUD.cx = (bb.min.x + bb.max.x) / 2; HUD.cz = (bb.min.z + bb.max.z) / 2;
+  }
+
+  const crabModel = crabGLTF.scene;
+  crabModel.scale.setScalar(1.06);
+  const parts = {};
+  crabModel.traverse((c) => {
+    if (!c.isMesh) return;
+    c.castShadow = true; c.receiveShadow = true;
+    const n = c.name.toLowerCase();
+    if (n.includes('body_front_left')) parts.headL = c;
+    else if (n.includes('body_front_right')) parts.headR = c;
+    else if (n.includes('tracked_chassis') || n === 'chassis') parts.chassis = c;
+    else if (n.includes('tail_seg3')) parts.seg3 = c;
+  });
+  crabModel.updateMatrixWorld(true);
+  if (parts.headL && parts.headR && parts.seg3) {
+    const hL = new THREE.Box3().setFromObject(parts.headL).getCenter(new THREE.Vector3());
+    const hR = new THREE.Box3().setFromObject(parts.headR).getCenter(new THREE.Vector3());
+    const hMid = hL.add(hR).multiplyScalar(0.5);
+    const tC = new THREE.Box3().setFromObject(parts.seg3).getCenter(new THREE.Vector3());
+    crabModel.rotation.y = -Math.atan2(hMid.x - tC.x, hMid.z - tC.z); // head -> local +Z
+  }
+  crabGroup.add(crabModel);
+  crabGroup.updateMatrixWorld(true);
+  if (parts.chassis) {
+    const chW = new THREE.Box3().setFromObject(parts.chassis).getCenter(new THREE.Vector3());
+    const chL = crabGroup.worldToLocal(chW.clone());
+    crabModel.position.x -= chL.x; crabModel.position.z -= chL.z;
+  }
+}
+
+initModels().catch(console.error);
+
+// ============================================================================
+// 4. Slide State & Overview camera choreography
+//    The base never moves. The CAMERA sells the "rising" feel: it starts high, looking at empty
+//    white space, then cranes down + tilts so the base enters from the bottom edge and climbs the
+//    frame, landing on a low hero angle. It then orbits a full 360° (eased in/out) and settles on
+//    the 3/4 hero view. The 3 core functions appear one by one during the orbit.
+// ============================================================================
+const SHOT = {
+  dur:      13.0,                    // whole choreography (s)
+  craneEnd: 3.4,                     // crane-down "rise" phase ends
+  azEnd:    Math.atan2(1.25, 3.25),  // final hero azimuth (front-right 3/4)
+  azSpan:   Math.PI * 2 + 0.45,      // full 360° + the drift during the crane
+  // [camera height, look-at height, radius]
+  craneFrom: [3.00, 3.20, 4.40],     // high, looking at empty white above the base
+  craneTo:   [0.28, 0.62, 3.70],     // low on the floor, looking up at the base
+  hero:      [1.45, 0.52, 4.10],     // final 3/4 hero view
+  frameShiftY: 0.10,                 // lift the base above the bottom text row (fraction of height)
+  cues: [ // [time (s), element selector] - text reveals synced to the orbit
+    [2.6, '.ov-item:nth-child(1)'], [3.4, '.ov-item:nth-child(2)'], [4.2, '.ov-item:nth-child(3)'],
+  ],
+};
+
+let currentSlide = 0;
+let sceneNow = 'cover'; // the 3D scene currently staged (from the slide's data-scene)
+let shot = { active: false, t: 0, done: false };
+const camTarget = new THREE.Vector3();
+controls.enabled = false;
+
+const easeInOutCubic = (x) => { const t = Math.min(1, Math.max(0, x)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const easeInOutSine  = (x) => { const t = Math.min(1, Math.max(0, x)); return -(Math.cos(Math.PI * t) - 1) / 2; };
+const lerp3 = (p, q, u) => p.map((v, i) => v + (q[i] - v) * u);
+
+const view = { sx: 0, sy: SHOT.frameShiftY }; // frame offset (fractions of width / height)
+function applyFrameShift() {
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.setViewOffset(w, h, -w * view.sx, h * view.sy, w, h);
+}
+
+function placeShotCamera(t) {
+  if (view.sx !== 0 || view.sy !== SHOT.frameShiftY) { view.sx = 0; view.sy = SHOT.frameShiftY; applyFrameShift(); }
+  const az = SHOT.azEnd - SHOT.azSpan * (1 - easeInOutSine(t / SHOT.dur));
+  let p;
+  if (t < SHOT.craneEnd) p = lerp3(SHOT.craneFrom, SHOT.craneTo, easeInOutCubic(t / SHOT.craneEnd));
+  else p = lerp3(SHOT.craneTo, SHOT.hero, easeInOutSine((t - SHOT.craneEnd) / (SHOT.dur - SHOT.craneEnd)));
+  const [camY, tgtY, rad] = p;
+  camera.position.set(Math.sin(az) * rad, camY, Math.cos(az) * rad);
+  camTarget.set(0, tgtY, 0);
+  camera.lookAt(camTarget);
+  lightRig.rotation.y = az - SHOT.azEnd;
+  // floor ring "lands" with the camera
+  const ringU = Math.min(1, Math.max(0, (t - 2.4) / 1.2));
+  groundRing.material.opacity = 0.22 * ringU;
+  groundRing.scale.setScalar(0.85 + 0.15 * easeInOutCubic(ringU));
+}
+
+function setCueVisible(sel, on) {
+  document.querySelectorAll('#fnRow ' + sel).forEach((el) => el.classList.toggle('cue-on', on));
+}
+
+function startOverviewShot() {
+  shot = { active: true, t: 0, done: false };
+  controls.enabled = false;
+  baseStage.position.y = 0; baseStage.rotation.y = 0;
+  SHOT.cues.forEach(([, sel]) => setCueVisible(sel, false));
+  placeShotCamera(0);
+}
+
+function finishOverviewShot() {
+  shot.active = false; shot.done = true;
+  SHOT.cues.forEach(([, sel]) => setCueVisible(sel, true));
+  placeShotCamera(SHOT.dur);
+  controls.target.copy(camTarget);
+  controls.enabled = true;   // free orbit only after the choreography
+  controls.update();
+}
+
+// ---------------------------------------------------------------------------
+// 3D DIMENSIONS (CAD-style, living in world space): a diameter dimension floating above the top
+// and a height dimension standing beside the base. They are real 3D lines + camera-facing labels,
+// so they carry perspective, get occluded by the base and stay rock-steady while the camera orbits.
+// Oriented square-on to the final hero view; they draw in from their midpoints after the crane.
+// ---------------------------------------------------------------------------
+const HUD = { r: 0.756, h: 1.071, cx: 0, cz: 0 }; // base measurements (filled after the model loads)
+const DIM = { startAt: 2.4, drawLen: 0.9, color: 0x0284c7, items: [], group: new THREE.Group() };
+scene.add(DIM.group);
+const dimMat = new THREE.LineBasicMaterial({ color: DIM.color, transparent: true, opacity: 0, toneMapped: false });
+const extMat = new THREE.LineBasicMaterial({ color: DIM.color, transparent: true, opacity: 0, toneMapped: false });
+
+function makeLabel(text, vertical) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.font = '600 56px "JetBrains Mono", monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const spaced = text.split('').join(String.fromCharCode(8202)); // hair-space tracking
+  const w = Math.min(500, g.measureText(spaced).width + 44);
+  g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(256 - w / 2, 22, w, 84);
+  g.fillStyle = '#0284c7'; g.fillText(spaced, 256, 66);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  if (vertical) m.rotation = Math.PI / 2;
+  const sp = new THREE.Sprite(m); sp.scale.set(0.40, 0.10, 1); sp.renderOrder = 5;
+  return sp;
+}
+
+// one dimension = main line a-b (draws in from the middle), 45° end slashes, extension lines, label
+function addDim(a, b, slashDir, exts, label, labelPos, vertical) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6 * 3), 3));
+  const main = new THREE.LineSegments(geo, dimMat);
+  const eGeo = new THREE.BufferGeometry().setFromPoints(exts.flat());
+  const ext = new THREE.LineSegments(eGeo, extMat);
+  const sp = makeLabel(label, vertical); sp.position.copy(labelPos);
+  DIM.group.add(main, ext, sp);
+  DIM.items.push({ a, b, slash: slashDir, geo, sp });
+}
+
+function buildDims() {
+  if (!consoleRoot || DIM.items.length) return;
+  const R = HUD.r, H = HUD.h, c = new THREE.Vector3(HUD.cx, 0, HUD.cz);
+  const right = new THREE.Vector3(Math.cos(SHOT.azEnd), 0, -Math.sin(SHOT.azEnd)); // screen-right in the hero view
+  const up = new THREE.Vector3(0, 1, 0);
+  // top height of the shell at a given floor point (the top is sloped)
+  const ray = new THREE.Raycaster();
+  const shell = []; consoleRoot.traverse((o) => { if (o.isMesh && !/joystick|button|crystal|glass/i.test(o.name)) shell.push(o); });
+  const topAt = (p) => { ray.set(new THREE.Vector3(p.x, 5, p.z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(shell, false)[0]; return h ? h.point.y : H; };
+
+  // Ø: floating above the top, spanning the silhouette (perpendicular to the hero view)
+  const yD = H + 0.10;
+  const L = c.clone().addScaledVector(right, -R), Rr = c.clone().addScaledVector(right, R);
+  const yL = topAt(c.clone().addScaledVector(right, -R * 0.96)), yR = topAt(c.clone().addScaledVector(right, R * 0.96));
+  addDim(L.clone().setY(yD), Rr.clone().setY(yD), right.clone().add(up).normalize(),
+    [[L.clone().setY(yL + 0.02), L.clone().setY(yD + 0.03)], [Rr.clone().setY(yR + 0.02), Rr.clone().setY(yD + 0.03)]],
+    'Ø ' + (R * 2).toFixed(2) + ' M', c.clone().setY(yD + 0.055), false);
+
+  // H: standing beside the left silhouette, floor to the highest point of the shell
+  const q = c.clone().addScaledVector(right, -(R + 0.17));
+  const qe = q.clone().addScaledVector(right, -0.03);
+  addDim(q.clone().setY(0.0), q.clone().setY(H), up.clone().add(right).normalize(),
+    [[L.clone().setY(0.003), qe.clone().setY(0.003)], [q.clone().addScaledVector(right, 0.16).setY(H), qe.clone().setY(H)]],
+    (H).toFixed(2) + ' M', q.clone().addScaledVector(right, -0.075).setY(H / 2), true);
+}
+
+const _m = new THREE.Vector3(), _e1 = new THREE.Vector3(), _e2 = new THREE.Vector3();
+function updateDims(t) {
+  buildDims();
+  const p = sceneNow === 'overview' && !move ? easeInOutCubic((t - DIM.startAt) / DIM.drawLen) : 0;
+  // CAD-viewer behaviour: dimensions fade out when seen edge-on (they live in a plane facing the hero view)
+  const vx = camera.position.x - HUD.cx, vz = camera.position.z - HUD.cz, vl = Math.hypot(vx, vz) || 1;
+  const facing = Math.abs((vx * Math.sin(SHOT.azEnd) + vz * Math.cos(SHOT.azEnd)) / vl);
+  const f = THREE.MathUtils.smoothstep(facing, 0.45, 0.8);
+  dimMat.opacity = p > 0 ? 0.95 * f : 0;
+  extMat.opacity = 0.55 * p * f;
+  DIM.items.forEach((d) => {
+    _m.addVectors(d.a, d.b).multiplyScalar(0.5);
+    _e1.lerpVectors(_m, d.a, p); _e2.lerpVectors(_m, d.b, p);
+    const k = 0.028, arr = d.geo.attributes.position.array;
+    const put = (i, v) => { arr[i] = v.x; arr[i + 1] = v.y; arr[i + 2] = v.z; };
+    put(0, _e1); put(3, _e2);
+    put(6, _e1.clone().addScaledVector(d.slash, -k)); put(9, _e1.clone().addScaledVector(d.slash, k));
+    put(12, _e2.clone().addScaledVector(d.slash, -k)); put(15, _e2.clone().addScaledVector(d.slash, k));
+    d.geo.attributes.position.needsUpdate = true;
+    d.geo.computeBoundingSphere();
+    d.sp.material.opacity = p * f;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// CAMERA MOVES between slides: ease from wherever the camera is to a slide's pose
+// (position, look-at, frame offset, light-rig angle). Used by the feature slides and by "back to overview".
+// ---------------------------------------------------------------------------
+const POSES = {
+  overview: { pos: null, tgt: null, sx: 0, sy: SHOT.frameShiftY },               // filled from the hero view
+  control:  { pos: new THREE.Vector3(0.0, 3.30, 1.42), tgt: new THREE.Vector3(0.0, 0.90, 0.02), sx: 0, sy: 0.01 },
+};
+let move = null; // { from, to, t, dur, onDone }
+function startMove(pose, dur, onDone) {
+  shot.active = false;
+  controls.enabled = false;
+  move = {
+    from: { pos: camera.position.clone(), tgt: camTarget.clone(), sx: view.sx, sy: view.sy, rig: lightRig.rotation.y },
+    to: pose, t: 0, dur, onDone,
+  };
+}
+function stepMove(dt) {
+  if (!move) return;
+  move.t = Math.min(move.dur, move.t + dt);
+  const u = easeInOutCubic(move.t / move.dur);
+  if (!move.cyl) {
+    const a0 = Math.atan2(move.from.pos.x, move.from.pos.z), a1 = Math.atan2(move.to.pos.x, move.to.pos.z);
+    let d = a1 - a0;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    if (Math.abs(Math.abs(d) - Math.PI) < 0.05) d = Math.PI * (move.to.orbitDir || 1); // half turn: pick a side
+    move.cyl = { a0, d, r0: Math.hypot(move.from.pos.x, move.from.pos.z), r1: Math.hypot(move.to.pos.x, move.to.pos.z) };
+  }
+  const c = move.cyl;
+  const az = c.a0 + c.d * u;
+  // stay at least clear of the shell while swinging round (radius never dips inside ~2.3 m)
+  const swing = Math.sin(Math.PI * u) * Math.min(1, Math.abs(c.d) / Math.PI);
+  const rad = Math.max(THREE.MathUtils.lerp(c.r0, c.r1, u), 2.3 * swing);
+  const y = THREE.MathUtils.lerp(move.from.pos.y, move.to.pos.y, u) + swing * 0.25;
+  camera.position.set(Math.sin(az) * rad, y, Math.cos(az) * rad);
+  camTarget.lerpVectors(move.from.tgt, move.to.tgt, u);
+  camera.lookAt(camTarget);
+  view.sx = THREE.MathUtils.lerp(move.from.sx, move.to.sx, u);
+  view.sy = THREE.MathUtils.lerp(move.from.sy, move.to.sy, u);
+  applyFrameShift();
+  lightRig.rotation.y = THREE.MathUtils.lerp(move.from.rig, move.to.rig || 0, u);
+  if (move.t >= move.dur) { const done = move.onDone; move = null; if (done) done(); }
+}
+
+// 3D callouts (CAD leader style): ring on the part -> leader up to an elbow -> short shoulder -> label
+const CALL = { group: new THREE.Group(), items: [], built: false };
+scene.add(CALL.group);
+function drawTag(g, title, sub, alignRight) {
+  g.clearRect(0, 0, 640, 160);
+  g.textBaseline = 'middle';
+  const hs = String.fromCharCode(8202), t1 = title.split('').join(hs);
+  g.font = '600 50px "JetBrains Mono", monospace'; const w1 = g.measureText(t1).width;
+  g.font = '500 36px "Inter", sans-serif'; const w2 = g.measureText(sub).width;
+  const pw = Math.min(632, Math.max(w1, w2) + 40), px = alignRight ? 640 - pw : 0;
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(px, 10, pw, 140);
+  g.textAlign = alignRight ? 'right' : 'left';
+  const tx = alignRight ? 620 : 20;
+  g.font = '600 50px "JetBrains Mono", monospace';
+  g.fillStyle = '#0284c7'; g.fillText(t1, tx, 52);
+  g.font = '500 36px "Inter", sans-serif';
+  g.fillStyle = '#475569'; g.fillText(sub, tx, 116);
+}
+function makeTagLabel(title, sub, alignRight) {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 160;
+  const g = c.getContext('2d');
+  drawTag(g, title, sub, alignRight);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const m = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false });
+  const sp = new THREE.Sprite(m); sp.scale.set(0.44, 0.11, 1); sp.renderOrder = 20;
+  sp.userData = { title, sub, redraw(nsub) { if (nsub === sp.userData.sub) return; sp.userData.sub = nsub; drawTag(g, title, nsub, alignRight); tex.needsUpdate = true; } };
+  return sp;
+}
+function addCallout(anchor, elbow, shoulderDir, title, sub, at, opts = {}) {
+  const shoulder = elbow.clone().addScaledVector(shoulderDir, 0.07);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * 3), 3));
+  const mat = new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0, depthTest: false, toneMapped: false });
+  const line = new THREE.LineSegments(geo, mat); line.renderOrder = 19;
+  const dot = new THREE.Mesh(new THREE.RingGeometry(0.010, 0.016, 32),
+    new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
+  dot.position.copy(anchor); dot.renderOrder = 21;
+  const toLeft = opts.screenSide ? opts.screenSide === 'left' : shoulderDir.x < 0;
+  const sp = makeTagLabel(title, sub, toLeft);
+  // left-pointing shoulders put the label to the left of the elbow, right-pointing to the right
+  sp.center.set(toLeft ? 1 : 0, 0.5);
+  sp.position.copy(shoulder).addScaledVector(shoulderDir, 0.015);
+  CALL.group.add(line, dot, sp);
+  CALL.items.push({ anchor, elbow, shoulder, geo, mat, dot, sp, at, dir: shoulderDir.clone(),
+    scene: opts.scene || 'control', follow: opts.follow || null, a0: anchor.clone(), e0: elbow.clone(), subFn: opts.subFn || null });
+}
+function buildCallouts() {
+  if (CALL.built || !consoleRoot) return;
+  const wc = (name) => {
+    const o = consoleRoot.getObjectByName(name); if (!o) return new THREE.Vector3();
+    const b = new THREE.Box3().setFromObject(o); const c = b.getCenter(new THREE.Vector3()); c.y = b.max.y; return c;
+  };
+  const right = new THREE.Vector3(1, 0, -0.35).normalize(), left = right.clone().negate();
+  const stick = wc('Joystick_CrystalBall'), btnY = wc('Button_Y_Cap'), scr = wc('OLED_Screen_Display');
+  const L = new THREE.Vector3(-1, 0, 0), Rt = new THREE.Vector3(1, 0, 0);
+  addCallout(stick, new THREE.Vector3(-0.80, 1.06, 0.40), L,  'DRIVE',     'Joystick',          0.0);
+  addCallout(btnY,  new THREE.Vector3(0.84, 1.00, 0.42),  Rt, 'ACT',       'X · Y · Z buttons', 0.45);
+  addCallout(scr,   new THREE.Vector3(0.70, 1.12, -0.52), Rt, 'LIVE FEED', 'Switch robots',     0.9);
+  // slide 04 (clean-up): the rear portal, and the robot itself (follows it as it drives)
+  addCallout(new THREE.Vector3(-0.42, 0.50, -0.62), new THREE.Vector3(-0.92, 0.70, -0.80), L, 'DEPLOY', 'Rear bay doors', 0.0, { scene: 'clean', screenSide: 'right' });
+  addCallout(new THREE.Vector3(0, 0.13, 0), new THREE.Vector3(0.10, 0.36, 0), Rt, 'COLLECT', 'Load 0 / 6', 1.6,
+    { scene: 'clean', screenSide: 'left', follow: () => crabGroup.position, subFn: () => 'Load ' + CLEAN.carried.length + ' / 6' });
+  CALL.built = true;
+}
+let callT = -1; // time since the control pose was reached (-1 = hidden)
+const _ce = new THREE.Vector3(), _cs = new THREE.Vector3();
+function updateCallouts(dt) {
+  buildCallouts();
+  if (callT >= 0) callT += dt;
+  CALL.items.forEach((c) => {
+    const visible = sceneNow === c.scene && callT >= 0;
+    if (c.follow) {
+      const b = c.follow();
+      c.anchor.copy(b).add(c.a0); c.elbow.copy(b).add(c.e0);
+      c.shoulder.copy(c.elbow).addScaledVector(c.dir, 0.07);
+      c.sp.position.copy(c.shoulder).addScaledVector(c.dir, 0.015);
+      c.dot.position.copy(c.anchor);
+    }
+    if (c.subFn) c.sp.userData.redraw(c.subFn());
+    const p = visible ? easeInOutCubic((callT - c.at) / 0.7) : 0;      // leader draw
+    const q = visible ? easeInOutCubic((callT - c.at - 0.45) / 0.5) : 0; // label fade
+    const a = c.geo.attributes.position.array;
+    _ce.lerpVectors(c.anchor, c.elbow, Math.min(1, p * 1.6));
+    _cs.lerpVectors(c.elbow, c.shoulder, Math.max(0, Math.min(1, p * 1.6 - 0.6)));
+    [c.anchor, _ce, c.elbow, _cs].forEach((v, i) => { a[i * 3] = v.x; a[i * 3 + 1] = v.y; a[i * 3 + 2] = v.z; });
+    if (p * 1.6 < 1) { a[6] = _ce.x; a[7] = _ce.y; a[8] = _ce.z; a[9] = _ce.x; a[10] = _ce.y; a[11] = _ce.z; }
+    c.geo.attributes.position.needsUpdate = true; c.geo.computeBoundingSphere();
+    c.mat.opacity = p > 0 ? 0.9 : 0;
+    c.dot.material.opacity = Math.min(1, p * 3);
+    c.dot.quaternion.copy(camera.quaternion);
+    c.sp.material.opacity = q;
+  });
+}
+
+// Console screen content on the Robot Control slide: a stylised live robot camera with robot tabs
+function drawFeedScreen(t) {
+  scrCtx.setTransform(2, 0, 0, 2, 0, 0);
+  const w = 512, h = 256;
+  const sky = scrCtx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#dff2fb'); sky.addColorStop(0.52, '#f4fbfe'); sky.addColorStop(0.53, '#efe6d2'); sky.addColorStop(1, '#e2d3b4');
+  scrCtx.fillStyle = sky; scrCtx.fillRect(0, 0, w, h);
+  const sway = Math.sin(t * 1.3) * 3; // the robot is driving
+  scrCtx.fillStyle = 'rgba(56, 160, 214, 0.55)'; scrCtx.fillRect(0, 128 + sway * 0.3, w, 10);
+  scrCtx.strokeStyle = 'rgba(150, 120, 80, 0.25)'; scrCtx.lineWidth = 1;
+  for (let i = 0; i < 7; i++) { // sand ripples sliding toward the camera
+    const k = ((t * 0.35 + i / 7) % 1), y = 140 + k * k * 120;
+    scrCtx.beginPath(); scrCtx.moveTo(0, y); scrCtx.lineTo(w, y + sway * k); scrCtx.stroke();
+  }
+  // debris + target brackets
+  const bx = 300 + Math.sin(t * 0.7) * 14, by = 172 + Math.cos(t * 0.9) * 4;
+  scrCtx.fillStyle = 'rgba(15,23,42,0.55)'; scrCtx.beginPath(); scrCtx.ellipse(bx, by, 13, 6, 0, 0, Math.PI * 2); scrCtx.fill();
+  scrCtx.strokeStyle = '#0284c7'; scrCtx.lineWidth = 1.6;
+  const bw = 24, bh = 17;
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => {
+    const cx = bx + sx * bw, cy = by + sy * bh;
+    scrCtx.beginPath(); scrCtx.moveTo(cx, cy - sy * 7); scrCtx.lineTo(cx, cy); scrCtx.lineTo(cx - sx * 9, cy); scrCtx.stroke();
+  });
+  scrCtx.fillStyle = '#0284c7'; scrCtx.font = '600 9px "JetBrains Mono", monospace'; scrCtx.textAlign = 'left';
+  scrCtx.fillText('DEBRIS  0.8 M', bx + 30, by - 12);
+  // crosshair
+  scrCtx.strokeStyle = 'rgba(15,23,42,0.45)'; scrCtx.lineWidth = 1;
+  scrCtx.beginPath(); scrCtx.moveTo(w / 2 - 10, 140); scrCtx.lineTo(w / 2 + 10, 140); scrCtx.moveTo(w / 2, 130); scrCtx.lineTo(w / 2, 150); scrCtx.stroke();
+  // top bar: robot tabs (multi-robot) + live dot
+  scrCtx.fillStyle = 'rgba(255,255,255,0.86)'; scrCtx.fillRect(0, 0, w, 34);
+  const tabs = ['R-01', 'R-02', 'R-03'], active = Math.floor(t / 2.4) % 3;
+  tabs.forEach((n, i) => {
+    const x = 18 + i * 64;
+    if (i === active) { scrCtx.fillStyle = '#0284c7'; scrCtx.fillRect(x - 6, 8, 54, 18); }
+    scrCtx.fillStyle = i === active ? '#ffffff' : '#475569';
+    scrCtx.font = '700 11px "JetBrains Mono", monospace'; scrCtx.textAlign = 'left'; scrCtx.fillText(n, x, 21);
+  });
+  scrCtx.fillStyle = (Math.floor(t * 2) % 2) ? '#ef4444' : 'rgba(239,68,68,0.35)';
+  scrCtx.beginPath(); scrCtx.arc(w - 58, 17, 4, 0, Math.PI * 2); scrCtx.fill();
+  scrCtx.fillStyle = '#0f172a'; scrCtx.font = '700 11px "JetBrains Mono", monospace'; scrCtx.textAlign = 'right'; scrCtx.fillText('LIVE', w - 18, 21);
+  // bottom telemetry
+  scrCtx.fillStyle = 'rgba(255,255,255,0.86)'; scrCtx.fillRect(0, h - 26, w, 26);
+  scrCtx.fillStyle = '#475569'; scrCtx.font = '600 10px "JetBrains Mono", monospace'; scrCtx.textAlign = 'left';
+  scrCtx.fillText('BAT 86%   SPD 0.4 M/S   LOAD 2/6', 18, h - 9);
+  scrTex.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------------------
+// SLIDE 04 — BEACH CLEAN-UP: rear doors open, the robot rolls out of the bay (first appearance),
+// drives a curve over the white floor and picks up 3 pieces of debris onto its back rack.
+// ---------------------------------------------------------------------------
+POSES.clean = { pos: new THREE.Vector3(0.0, 0.92, -4.15), tgt: new THREE.Vector3(0.0, 0.28, -1.20), sx: 0, sy: 0.0, rig: 2.78, orbitDir: 1 };
+const CLEAN = {
+  t: -1, doorOpenAt: 0.0, doorLen: 1.3, driveAt: 1.2, driveLen: 6.6,
+  path: new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0.05), new THREE.Vector3(0, 0, -0.80), new THREE.Vector3(-0.34, 0, -1.45),
+    new THREE.Vector3(0.28, 0, -1.92), new THREE.Vector3(-0.05, 0, -2.30), new THREE.Vector3(0.0, 0, -2.42),
+  ], false, 'centripetal'),
+  spots: [new THREE.Vector3(-0.34, 0, -1.45), new THREE.Vector3(0.28, 0, -1.92), new THREE.Vector3(-0.05, 0, -2.30)],
+  group: new THREE.Group(), debris: [], carried: [], lift: [],
+};
+scene.add(CLEAN.group);
+const DOOR_OPEN_RAD = 52 * Math.PI / 180;
+function setDoors(a) {
+  if (!consoleRoot) return;
+  const L = consoleRoot.getObjectByName('Rear_Hatch_L'), R = consoleRoot.getObjectByName('Rear_Hatch_R');
+  if (L) L.rotation.y = a * DOOR_OPEN_RAD;
+  if (R) R.rotation.y = -a * DOOR_OPEN_RAD;
+}
+function makeDebris(i) {
+  const kind = i % 4, g = new THREE.Group();
+  if (kind === 0) {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, 0.13, 12), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.75, roughness: 0.18 }));
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.018, 10), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }));
+    cap.position.y = 0.074; g.add(body, cap); g.userData.lie = 0.034;
+  } else if (kind === 1) {
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.095, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.65, roughness: 0.25 })));
+    g.userData.lie = 0.030;
+  } else {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.025, 0.095, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.030, 0.025, 12), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.4 }));
+    g.add(cup, band); g.userData.lie = 0.034;
+  }
+  g.traverse((c) => { if (c.isMesh) c.castShadow = true; });
+  return g;
+}
+// path parameter where the robot passes each debris spot
+CLEAN.spotU = CLEAN.spots.map((p) => {
+  let best = 0, bd = 1e9;
+  for (let k = 0; k <= 400; k++) { const u = k / 400, d = CLEAN.path.getPointAt(u).distanceTo(p); if (d < bd) { bd = d; best = u; } }
+  return best;
+});
+function resetCleanScene() {
+  CLEAN.t = -1;
+  CLEAN.carried.forEach((m) => m.parent && m.parent.remove(m));
+  CLEAN.debris.forEach((d) => d.mesh.parent && d.mesh.parent.remove(d.mesh));
+  CLEAN.debris = []; CLEAN.carried = []; CLEAN.lift = [];
+  CLEAN.spots.forEach((p, i) => {
+    const m = makeDebris(i);
+    m.position.set(p.x, m.userData.lie, p.z);
+    m.rotation.set(Math.PI / 2, 0, i * 1.7);
+    CLEAN.group.add(m);
+    CLEAN.debris.push({ mesh: m, u: CLEAN.spotU[i], picked: false });
+  });
+  placeRobotOnPath(0);
+  setDoors(0);
+}
+const _tan = new THREE.Vector3();
+function placeRobotOnPath(u) {
+  const p = CLEAN.path.getPointAt(u);
+  CLEAN.path.getTangentAt(u, _tan);
+  const moving = u > 0 && u < 1;
+  crabGroup.position.set(p.x, moving ? Math.abs(Math.sin(u * 60)) * 0.003 : 0, p.z);
+  crabGroup.rotation.y = Math.atan2(_tan.x, _tan.z);
+}
+function stepClean(dt) {
+  if (sceneNow !== 'clean' || CLEAN.t < 0) return;
+  CLEAN.t += dt;
+  const t = CLEAN.t;
+  setDoors(easeInOutCubic((t - CLEAN.doorOpenAt) / CLEAN.doorLen));
+  // constant crawl with soft start / stop
+  const r = Math.min(1, Math.max(0, (t - CLEAN.driveAt) / CLEAN.driveLen));
+  const u = THREE.MathUtils.smootherstep(r, 0, 1);
+  placeRobotOnPath(u);
+  crabGroup.updateMatrixWorld(true);
+  CLEAN.debris.forEach((d) => {
+    if (d.picked || u < d.u) return;
+    d.picked = true;
+    const n = CLEAN.carried.length;
+    crabGroup.attach(d.mesh); // keep world pose, then lift it onto the back rack
+    CLEAN.lift.push({ mesh: d.mesh, t: 0, from: d.mesh.position.clone(), fromQ: d.mesh.quaternion.clone(),
+      to: new THREE.Vector3((n % 2 ? 0.05 : -0.05), 0.15 + n * 0.055, -0.06 - (n % 3) * 0.03),
+      toQ: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, n * 1.3, (n % 2) * 0.4)) });
+    CLEAN.carried.push(d.mesh);
+  });
+  CLEAN.lift.forEach((L) => {
+    L.t = Math.min(1, L.t + dt / 0.45);
+    const k = easeInOutCubic(L.t);
+    L.mesh.position.lerpVectors(L.from, L.to, k);
+    L.mesh.position.y += Math.sin(k * Math.PI) * 0.10; // little hop up onto the rack
+    L.mesh.quaternion.slerpQuaternions(L.fromQ, L.toQ, k);
+  });
+  // camera keeps the pose but leans its aim toward the robot
+  if (!move) {
+    const aim = crabGroup.position.clone().setY(0.12).lerp(POSES.clean.tgt, 0.65);
+    camTarget.lerp(aim, Math.min(1, dt * 2.5));
+    camera.lookAt(camTarget);
+  }
+}
+function enterCleanSlide() {
+  callT = -1;
+  resetCleanScene();
+  crabGroup.visible = true;
+  startMove(POSES.clean, 2.8, () => { callT = 0; CLEAN.t = 0; });
+}
+
+// ---------------------------------------------------------------------------
+// SLIDE 05 — EDUCATION: the camera swings back round to the front and settles square-on to the
+// console screen; the clean-up result page (result/index.html) plays ON the screen through a CSS3D
+// iframe. The ladder underneath maps bottles returned -> species unlocked; click a tier to replay.
+// ---------------------------------------------------------------------------
+const cssRenderer = new CSS3DRenderer({ element: document.getElementById('screenCssLayer') });
+cssRenderer.setSize(window.innerWidth, window.innerHeight);
+const EDU = { frame: null, css: null, ready: false, n: 3, w: 0, pending: false };
+function ensureEduScreen() {
+  if (EDU.css || !consoleRoot) return !!EDU.css;
+  const scr = consoleRoot.getObjectByName('OLED_Screen_Display'); if (!scr) return false;
+  const g = scr.geometry; g.computeBoundingBox();
+  const bb = g.boundingBox, w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z;
+  const fr = document.createElement('iframe');
+  fr.title = 'Clean-up result'; fr.tabIndex = -1;
+  fr.style.width = '1280px'; fr.style.height = Math.round(1280 * d / w) + 'px';
+  fr.addEventListener('load', () => { EDU.ready = true; if (EDU.pending) { EDU.pending = false; playEdu(EDU.n); } });
+  fr.src = './result/index.html?embed=1&bottles=' + EDU.n;
+  const obj = new CSS3DObject(fr);
+  // display face = local +Y; page top = local -Z (matches the screen canvas UVs)
+  obj.position.set((bb.min.x + bb.max.x) / 2, bb.max.y + 0.0015, (bb.min.z + bb.max.z) / 2);
+  obj.rotation.x = -Math.PI / 2;
+  obj.scale.setScalar(w / 1280);
+  obj.visible = false;
+  scr.add(obj);
+  EDU.frame = fr; EDU.css = obj; EDU.w = w; EDU.scr = scr;
+  return true;
+}
+function eduPose() {
+  // square-on to the screen, framing it at ~60% of the width, nudged up to clear the ladder
+  const scr = EDU.scr; scr.updateWorldMatrix(true, false);
+  const c = new THREE.Vector3(), n = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3();
+  EDU.css.getWorldPosition(c);
+  n.transformDirection(scr.matrixWorld);
+  scr.getWorldScale(sc);
+  const wWorld = EDU.w * sc.x;
+  const vFov = THREE.MathUtils.degToRad(camera.fov), hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+  const dist = Math.max((wWorld / 0.46) / (2 * Math.tan(hFov / 2)), (wWorld * 0.44 / 0.42) / (2 * Math.tan(vFov / 2)));
+  return { pos: c.clone().addScaledVector(n, dist), tgt: c, sx: 0, sy: 0.06, rig: 0, orbitDir: -1 };
+}
+function playEdu(n) {
+  EDU.n = n;
+  document.querySelectorAll('#tierRow .tier').forEach((b) => b.classList.toggle('active', +b.dataset.n === n));
+  if (!EDU.ready) { EDU.pending = true; return; }
+  try { EDU.frame.contentWindow.playResult(n); } catch (e) { EDU.frame.src = './result/index.html?embed=1&bottles=' + n; }
+}
+function showEdu(on) {
+  if (!EDU.css) return;
+  EDU.css.visible = on;
+  EDU.frame.classList.toggle('show', on);
+  document.getElementById('tierRow').classList.toggle('show', on);
+}
+document.querySelectorAll('#tierRow .tier').forEach((b) => b.addEventListener('click', () => playEdu(+b.dataset.n)));
+function enterEduSlide() {
+  if (!ensureEduScreen()) return;
+  showEdu(false);
+  document.querySelectorAll('#tierRow .tier').forEach((b) => b.classList.toggle('active', +b.dataset.n === EDU.n));
+  startMove(eduPose(), 2.6, () => { EDU.css.visible = true; EDU.frame.classList.add('show'); document.getElementById('tierRow').classList.add('show'); playEdu(EDU.n); });
+}
+
+// ---------------------------------------------------------------------------
+// SLIDE 06 — CLOSING: pull out to a wide shot of the base with the robot parked beside it,
+// then keep orbiting very slowly (endless) while the tagline sits on top.
+// ---------------------------------------------------------------------------
+const END = {
+  tgt: new THREE.Vector3(0.30, 0.34, 0.50), radius: 4.7, height: 1.45, az: 0, spin: 0.07,
+  robotPos: new THREE.Vector3(0.62, 0, 1.30), robotYaw: 0.30,
+};
+POSES.end = {
+  pos: new THREE.Vector3(END.tgt.x + Math.sin(SHOT.azEnd) * END.radius, END.height, END.tgt.z + Math.cos(SHOT.azEnd) * END.radius), // same orbit the idle spin uses
+  tgt: END.tgt, sx: 0, sy: -0.15, rig: 0,
+};
+let endIdle = false;
+function parkRobot() {
+  crabGroup.visible = true;
+  crabGroup.position.copy(END.robotPos);
+  crabGroup.rotation.y = END.robotYaw;
+}
+function enterEndSlide() {
+  endIdle = false;
+  parkRobot();
+  setDoors(0);
+  startMove(POSES.end, 2.6, () => { END.az = SHOT.azEnd; endIdle = true; });
+}
+function stepEnd(dt) {
+  if (sceneNow !== 'end' || !endIdle || move) return;
+  END.az += dt * END.spin; // slow endless orbit
+  camera.position.set(END.tgt.x + Math.sin(END.az) * END.radius, END.height, END.tgt.z + Math.cos(END.az) * END.radius);
+  camTarget.copy(END.tgt);
+  camera.lookAt(camTarget);
+  lightRig.rotation.y = END.az - SHOT.azEnd; // keep the hero lighting on the side we're looking at
+}
+
+function enterControlSlide() {
+  callT = -1;
+  startMove(POSES.control, 2.0, () => { callT = 0; });
+}
+function enterOverviewSlide(fromLater) {
+  if (fromLater && shot.done) {
+    // coming back: glide to the hero view instead of replaying the whole choreography
+    startMove(POSES.overview, 1.6, () => { controls.target.copy(camTarget); controls.enabled = true; controls.update(); });
+  } else {
+    move = null;
+    startOverviewShot();
+  }
+}
+
+applyFrameShift();
+placeShotCamera(SHOT.dur);
+controls.target.copy(camTarget);
+POSES.overview.pos = camera.position.clone(); POSES.overview.tgt = camTarget.clone();
+
+const slides = Array.from(document.querySelectorAll('.slide'));
+const progressFill = document.getElementById('progressFill');
+const slideCounter = document.getElementById('slideCounter');
+const topMeta = document.getElementById('topMeta');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const sceneOf = (i) => slides[i].dataset.scene || 'page';
+const IS3D = new Set(['overview', 'control', 'clean', 'edu', 'end']);
+const FEATURE = ['control', 'clean', 'edu']; // order = chapter index items (#fnRow)
+
+// debug: jump the overview shot to time t (s), e.g. __overviewSeek(6)
+window.__overviewSeek = (t) => { if (sceneNow !== 'overview') goToSlide(slides.findIndex((s) => s.dataset.scene === 'overview')); shot.active = true; shot.done = false; controls.enabled = false; shot.t = Math.max(0, Math.min(SHOT.dur - 0.01, t)); SHOT.cues.forEach(([at, sel]) => setCueVisible(sel, shot.t >= at)); };
+
+// Stage a 3D scene (or hide the stage for 2D pages)
+function applyScene(scene, prevScene, cameBack) {
+  sceneNow = scene;
+  const on3D = IS3D.has(scene);
+  stageEl.classList.toggle('visible', on3D);
+  if (!on3D) { shot.active = false; move = null; }
+  const carried = CLEAN.carried.length; // continuity: the bottles just collected
+  if (scene !== 'clean') {
+    // the robot stays hidden until the clean-up chapter (and is parked again on the closing)
+    crabGroup.visible = false; CLEAN.t = -1; setDoors(0);
+    CLEAN.debris.forEach((d) => d.mesh.parent && d.mesh.parent.remove(d.mesh));
+    CLEAN.carried.forEach((m) => m.parent && m.parent.remove(m));
+    CLEAN.debris = []; CLEAN.carried = []; CLEAN.lift = [];
+  }
+  if (scene !== 'end') endIdle = false;
+  if (scene === 'overview') enterOverviewSlide(cameBack);
+  else if (scene === 'control') enterControlSlide();
+  else if (scene === 'clean') enterCleanSlide();
+  else if (scene === 'edu') {
+    EDU.n = [1, 3, 5, 7].includes(carried) ? carried : 3;
+    enterEduSlide();
+  } else if (scene === 'end') enterEndSlide();
+  if (scene !== 'edu') showEdu(false);
+  document.body.classList.toggle('edu-mode', scene === 'edu');
+}
+
+function goToSlide(index) {
+  const next = Math.max(0, Math.min(slides.length - 1, index));
+  const dir = next > currentSlide ? 1 : -1;
+
+  slides.forEach((el, i) => {
+    el.classList.remove('active', 'exit-up');
+    if (i === next) el.classList.add('active');
+    else if (i < next && dir > 0) el.classList.add('exit-up');
+  });
+
+  const prev = currentSlide;
+  currentSlide = next;
+  const scene = sceneOf(next);
+
+  // function row: shown on the overview only; on the feature slides it just tracks the active chapter
+  const fnRow = document.getElementById('fnRow');
+  const fnIdx = FEATURE.indexOf(scene);
+  const wantFeature = fnIdx >= 0;
+  if (wantFeature !== document.body.classList.contains('feature-mode') && fnRow.classList.contains('show')) {
+    fnRow.classList.remove('show');
+    clearTimeout(fnRow._swap);
+    fnRow._swap = setTimeout(() => {
+      const s = sceneOf(currentSlide);
+      document.body.classList.toggle('feature-mode', FEATURE.includes(s));
+      fnRow.classList.toggle('show', s === 'overview');
+    }, 450);
+  } else {
+    clearTimeout(fnRow._swap);
+    document.body.classList.toggle('feature-mode', wantFeature);
+    fnRow.classList.toggle('show', scene === 'overview');
+  }
+  fnRow.querySelectorAll('.ov-item').forEach((el, i) => {
+    if (wantFeature) el.classList.add('cue-on');
+    el.classList.toggle('dim', wantFeature && i !== fnIdx);
+  });
+
+  const chapter = slides[next].dataset.chapter;
+  topMeta.textContent = chapter ? chapter + '  ·  ISDN 2001' : 'ISDN 2001';
+
+  applyScene(scene, sceneNow, prev > next);
+
+  const pct = ((currentSlide + 1) / slides.length) * 100;
+  progressFill.style.width = `${pct}%`;
+  slideCounter.innerHTML = `${String(currentSlide + 1).padStart(2, '0')} <span>/ ${String(slides.length).padStart(2, '0')}</span>`;
+  btnPrev.disabled = currentSlide === 0;
+  btnNext.disabled = currentSlide === slides.length - 1;
+}
+
+btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
+btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+const btnHideUI = document.getElementById('btnHideUI');
+function toggleUI() {
+  document.body.classList.toggle('ui-hidden');
+  btnHideUI.classList.toggle('active', document.body.classList.contains('ui-hidden'));
+}
+btnHideUI.addEventListener('click', toggleUI);
+
+function replayScene() {
+  if (sceneNow === 'overview') startOverviewShot();
+  else if (sceneNow === 'control') enterControlSlide();
+  else if (sceneNow === 'clean') enterCleanSlide();
+  else if (sceneNow === 'edu') playEdu(EDU.n);
+  else if (sceneNow === 'end') enterEndSlide();
+}
+document.getElementById('btnResetCam').addEventListener('click', replayScene);
+
+document.getElementById('btnFullscreen').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault(); goToSlide(currentSlide + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault(); goToSlide(currentSlide - 1);
+  } else if (e.key === 'Home') {
+    goToSlide(0);
+  } else if (e.key === 'End') {
+    goToSlide(slides.length - 1);
+  } else if (e.key === 'h' || e.key === 'H') {
+    toggleUI();
+  } else if (e.key === 'r' || e.key === 'R') {
+    replayScene();
+  } else if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+});
+
+let wheelLock = 0;
+window.addEventListener('wheel', (e) => {
+  if (!IS3D.has(sceneOf(currentSlide)) || e.clientX < window.innerWidth * 0.46) {
+    const now = performance.now();
+    if (now - wheelLock < 650) return;
+    if (e.deltaY > 28) { wheelLock = now; goToSlide(currentSlide + 1); }
+    else if (e.deltaY < -28) { wheelLock = now; goToSlide(currentSlide - 1); }
+  }
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  initTriMesh();
+  camera.aspect = window.innerWidth / window.innerHeight;
+  applyFrameShift();
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  cssRenderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================================
+// 5. Render Loop
+// ============================================================================
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  const t = clock.getElapsedTime();
+
+  drawTriMesh(t);
+
+  if (IS3D.has(sceneNow)) {
+    if (sceneNow === 'control') drawFeedScreen(t); else drawConsoleScreen(t);
+
+    if (shot.active) {
+      // a hiccup frame must not jump the camera: cap the step
+      shot.t = Math.min(SHOT.dur, shot.t + dt);
+      placeShotCamera(shot.t);
+      SHOT.cues.forEach(([at, sel]) => { if (shot.t >= at) setCueVisible(sel, true); });
+      if (shot.t >= SHOT.dur) finishOverviewShot();
+    } else if (move) {
+      stepMove(dt);
+    } else if (shot.done && sceneNow === 'overview') {
+      controls.update();
+    }
+
+    updateDims(shot.active ? shot.t : SHOT.dur);
+    stepClean(dt);
+    stepEnd(dt);
+    updateCallouts(dt);
+    renderer.render(scene, camera);
+    if (EDU.css && EDU.css.visible) cssRenderer.render(scene, camera);
+  }
+}
+
+goToSlide(0);
+animate();
+</script>
+</body>
+</html>
