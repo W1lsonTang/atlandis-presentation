@@ -256,6 +256,8 @@
   /* ---------- FEATURE SLIDES (01 / 02 / 03) ---------- */
   .slide-feature { align-items: flex-start; padding-top: 112px; }
   .feat-col { max-width: 300px; }
+  .slide[data-scene="edu"] .feat-col { max-width: 340px; }
+  .slide[data-scene="edu"] .feat-title { font-size: clamp(22px, 2vw, 28px); line-height: 1.12; }
   .feat-eyebrow {
     display: inline-flex; align-items: center; gap: 12px;
     font-family: var(--font-mono); font-size: 11px; font-weight: 600;
@@ -409,6 +411,68 @@
   .ph:has(img)::after, .ph:has(video)::after { content: none; }
   .tbd { background: rgba(2, 132, 199, 0.07); box-shadow: inset 0 -1px 0 rgba(2, 132, 199, 0.35); padding: 0 3px; }
 
+  /* Beach litter charts */
+  .litter { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(32px, 4.5vw, 72px); align-items: start; }
+  .page-lead b, .chart-sub b { color: var(--ink); font-weight: 600; }
+  .chart-head { margin-bottom: 14px; }
+  .chart-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .chart-sub { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
+  .legend .key { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 14px; height: 2px; border-radius: 1px; }
+  .source a { color: inherit; text-decoration: underline; text-decoration-color: rgba(148,163,184,0.6); text-underline-offset: 2px; }
+  .slide.active .source a { pointer-events: auto; }
+  .source a:hover { color: var(--cyan); }
+  .chart-box { position: relative; height: clamp(160px, 25vh, 270px); }
+  .slide.active .chart-box, .slide.active .bars { pointer-events: auto; }
+  .chart-box svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .litter .stats { margin-top: 18px; }
+  .litter .stat-n { font-size: clamp(24px, 2.4vw, 36px); }
+  .bars { display: flex; flex-direction: column; gap: 4px; }
+  .bar-row { display: grid; grid-template-columns: minmax(170px, 15em) 1fr 64px; align-items: center; gap: 14px; padding: clamp(8px, 1.8vh, 16px) 0; cursor: default; }
+  .bar-name { font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-flag { margin-left: 8px; padding: 2px 6px; vertical-align: 2px; background: var(--cyan); color: #ffffff; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; }
+  .bar-row.ours .bar-name { font-weight: 600; }
+  .bar-row:not(.ours) .bar-fill { background: #b6c2cf; }
+  .bar-row:not(.ours):hover .bar-fill { background: #94a3b8; }
+  .bars-note { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+  .bars-note b { font-family: var(--font-display); font-size: 20px; color: var(--cyan); margin-right: 4px; }
+  .bar-name small { color: var(--ink-muted); font-size: 11px; margin-left: 4px; }
+  .bar-track { position: relative; height: 18px; }
+  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cyan); border-radius: 0 4px 4px 0; transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease); }
+  .slide.active .bar-fill { transform: scaleX(1); }
+  .bar-val { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); text-align: right; }
+  .bar-row.ours .bar-val { color: var(--ink); font-weight: 600; }
+  .bar-row:hover .bar-name, .bar-row:hover .bar-val { color: var(--ink); }
+  .bar-row:hover .bar-fill { background: #0369a1; }
+  .chart-tip {
+    position: fixed; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.12s ease;
+    padding: 8px 11px; background: #ffffff; border: 1px solid rgba(15,23,42,0.12); box-shadow: 0 6px 20px rgba(15,23,42,0.10);
+    font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); max-width: 280px;
+  }
+  .chart-tip b { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink); }
+  .chart-tip .v { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--ink); }
+  @media (max-width: 960px) { .litter { grid-template-columns: 1fr; } }
+
+  /* Eco-education */
+  .edu-split { grid-template-columns: 1fr 1fr; }
+  .shot { margin: 0; justify-self: center; }
+  .shot img { display: block; max-width: 100%; max-height: 50vh; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+  .shot figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .steps { list-style: none; display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: clamp(14px, 2.4vh, 24px) 20px; border-top: 1px solid var(--line); }
+  .step:last-child { border-bottom: 1px solid var(--line); }
+  .step-n { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--ink-muted); padding-top: 6px; }
+  .step-t { font-family: var(--font-display); font-size: clamp(20px, 1.8vw, 26px); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+  .step-d { margin-top: 6px; font-size: clamp(14px, 1.05vw, 16px); line-height: 1.5; color: var(--ink-soft); }
+  .step.ours { background: rgba(2,132,199,0.05); box-shadow: inset 2px 0 0 var(--cyan); }
+  .step.ours .step-n, .step.ours .step-t { color: var(--cyan); }
+  .takeaway { margin-top: clamp(18px, 3vh, 30px); }
+  .takeaway-t { font-family: var(--font-display); font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; color: var(--ink); }
+  .takeaway-t em { font-style: normal; color: var(--cyan); }
+  .takeaway-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .takeaway-tags span { padding: 5px 11px; border: 1px solid rgba(2,132,199,0.3); background: #ffffff; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }
+
   /* Team */
   .team { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(16px, 2vw, 32px); }
   .member { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -422,9 +486,16 @@
 
   /* Cards (sea animals) */
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2vw, 28px); }
-  .card .ph { aspect-ratio: 4 / 3; max-height: 30vh; }
-  .card-name { margin-top: 14px; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
-  .card-text { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+  .card .ph { aspect-ratio: 4 / 3; max-height: 32vh; }
+  .card .ph img { transition: transform 0.6s var(--ease); }
+  .card-tag {
+    position: absolute; left: 10px; bottom: 10px; padding: 4px 9px;
+    background: rgba(255,255,255,0.92); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; color: var(--ink);
+  }
+  .card-latin { margin-top: 2px; font-size: 13px; font-style: italic; color: var(--ink-muted); }
+  .card-name { margin-top: 16px; font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .card-text { margin-top: 10px; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
 
   /* Competitor table */
   .cmp { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1vw, 15px); }
@@ -619,25 +690,32 @@
     </div>
   </section>
 
-  <!-- BACKGROUND RESEARCH (3–4 min) · 01 BEACH LITTER -->
+  <!-- BACKGROUND RESEARCH (3–4 min) · 01 BEACH LITTER (charts are drawn by the litter script below) -->
   <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 01</div>
         <h2 class="page-title reveal d2">Beach <em>litter</em>.</h2>
+        <p class="page-lead reveal d2">Regularly cleaned gazetted beaches now collect <b>half</b> the debris of 2010. Other beaches and coastal areas collect <b>six times</b> as much. The most common item: <b>plastic bottles</b>.</p>
       </header>
-      <div class="page-body split">
-        <div class="reveal d3">
-          <p class="body-text"><span class="tbd">Key finding about beach litter — what it is, where it comes from, why it matters.</span></p>
+      <div class="page-body litter">
+        <div class="litter-col reveal d3">
+          <div class="chart-head"><div class="chart-title">Debris collected on Hong Kong's coast</div><div class="chart-sub">Metric tons per year, 2010–2025</div>
+            <div class="legend"><span class="key"><i style="background:#0284c7"></i>Non-gazetted beaches &amp; other coastal areas (FEHD)</span><span class="key"><i style="background:#94a3b8"></i>Gazetted beaches (LCSD)</span></div></div>
+          <div class="chart-box" id="litterLine"></div>
           <div class="stats">
-            <div class="stat"><div class="stat-n"><span class="tbd">00%</span></div><div class="stat-l"><span class="tbd">What this number means</span></div></div>
-            <div class="stat"><div class="stat-n"><span class="tbd">000 t</span></div><div class="stat-l"><span class="tbd">What this number means</span></div></div>
-            <div class="stat"><div class="stat-n"><span class="tbd">0 / 0</span></div><div class="stat-l"><span class="tbd">What this number means</span></div></div>
+            <div class="stat"><div class="stat-n">×6.0</div><div class="stat-l">Non-gazetted &amp; coastal areas<br />247 t → 1,473 t</div></div>
+            <div class="stat"><div class="stat-n">−55%</div><div class="stat-l">Gazetted beaches<br />3,483 t → 1,555 t</div></div>
+            <div class="stat"><div class="stat-n">5,577 t</div><div class="stat-l">All marine refuse collected<br />in Hong Kong, 2025</div></div>
           </div>
-          <div class="source">Source: <span class="tbd">reference</span></div>
         </div>
-        <div class="ph reveal d4" data-label="Image · Beach litter"></div>
+        <div class="litter-col reveal d4">
+          <div class="chart-head"><div class="chart-title">Most common items on Hong Kong's coast, 2024</div><div class="chart-sub">Items counted in 109 clean-up records (citizen science)</div></div>
+          <div class="bars" id="litterBars"></div>
+          <div class="bars-note"><b>3.9×</b> more plastic bottles than the next item, and bottles are what ATLANDIS collects.</div>
+        </div>
       </div>
+      <div class="source reveal d5">Sources: EPD Clean Shorelines, <a href="https://www.epd.gov.hk/epd/clean_shorelines/files/2025_see_data/Textversion2025_TC_2025.pdf" target="_blank" rel="noopener">annual marine refuse collected 2010–2025</a> · Here In Nature (在山田海), 2024 Hong Kong coastal litter monitoring (top items)</div>
     </div>
   </section>
 
@@ -648,34 +726,60 @@
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 02</div>
         <h2 class="page-title reveal d2">Eco-<em>education</em>.</h2>
       </header>
-      <div class="page-body split rev">
-        <div class="ph reveal d3" data-label="Image · Eco-education"></div>
-        <div class="reveal d4">
-          <p class="body-text"><span class="tbd">Key finding about eco-education — current situation, gaps, opportunity.</span></p>
-          <ul class="points">
-            <li><span class="tbd">Point one</span></li>
-            <li><span class="tbd">Point two</span></li>
-            <li><span class="tbd">Point three</span></li>
-          </ul>
-          <div class="source">Source: <span class="tbd">reference</span></div>
+      <div class="page-body split rev edu-split">
+        <figure class="shot reveal d3">
+          <img src="./assets/research/etv.png" alt="Ocean-themed programmes on Hong Kong ETV" />
+          <figcaption>Ocean-themed programmes on ETV</figcaption>
+        </figure>
+        <div class="edu-right">
+        <ol class="steps">
+          <li class="step reveal d3"><span class="step-n">01</span><div><div class="step-t">ESD is a priority</div><div class="step-d">One of EDB's 8 focus areas, built into the curriculum and values education.</div></div></li>
+          <li class="step reveal d4"><span class="step-n">02</span><div><div class="step-t">Resources already exist</div><div class="step-d">ETV programmes, school beach clean-ups, service learning.</div></div></li>
+          <li class="step ours reveal d5"><span class="step-n">03</span><div><div class="step-t">ATLANDIS fits in</div><div class="step-d">It joins the clean-ups schools already run: an animal-shaped robot teaching on the beach.</div></div></li>
+        </ol>
+        <div class="takeaway reveal d6">
+          <div class="takeaway-t">We don't change habits. <em>We follow them.</em></div>
+          <div class="takeaway-tags"><span>No new behaviour</span><span>No extra learning cost</span></div>
+        </div>
         </div>
       </div>
+      <div class="source reveal d6" style="margin-top: 0">Sources: Education Bureau (EDB) · Hong Kong Educational Television (ETV)</div>
     </div>
   </section>
 
-  <!-- BACKGROUND RESEARCH · 03 SEA ANIMALS -->
+  <!-- BACKGROUND RESEARCH · 03 SEA ANIMALS (the same four species unlock on the result screen) -->
   <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 03</div>
         <h2 class="page-title reveal d2">Sea <em>animals</em>.</h2>
-        <p class="page-lead reveal d2"><span class="tbd">One line on how litter affects local marine life.</span></p>
+        <p class="page-lead reveal d2">Four local species, each matched to the weight of plastic bottles collected.</p>
       </header>
-      <div class="page-body cards">
-        <div class="card reveal d3"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
-        <div class="card reveal d4"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
-        <div class="card reveal d5"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
-        <div class="card reveal d6"><div class="ph" data-label="Image"></div><div class="card-name"><span class="tbd">Species</span></div><div class="card-text"><span class="tbd">Habitat / threat / fact</span></div></div>
+      <div class="page-body cards" style="align-content: center;">
+        <div class="card reveal d3">
+          <div class="ph"><img src="./assets/research/hermit-crab.webp" alt="Hermit Crab" /><span class="card-tag">1 bottle · 30 g</span></div>
+          <div class="card-name">Hermit Crab</div>
+          <div class="card-latin">Clibanarius longitarsus</div>
+          <div class="card-text">Has a soft body and lives in an empty shell. As it grows, it has to find a bigger one.</div>
+        </div>
+        <div class="card reveal d4">
+          <div class="ph"><img src="./assets/research/sand-star.webp" alt="Sand Star" /><span class="card-tag">3 bottles · 90 g</span></div>
+          <div class="card-name">Sand Star</div>
+          <div class="card-latin">Archaster typicus</div>
+          <div class="card-text">Lives on sandy seabeds, hidden by its sandy colours. It moves on hundreds of tiny tube feet.</div>
+        </div>
+        <div class="card reveal d5">
+          <div class="ph"><img src="./assets/research/spotted-jellyfish.webp" alt="Spotted Jellyfish" /><span class="card-tag">5 bottles · 150 g</span></div>
+          <div class="card-name">Spotted Jellyfish</div>
+          <div class="card-latin">Mastigias albipunctatus</div>
+          <div class="card-text">Drifts with a spotted bell. Tiny algae inside its body turn sunlight into energy.</div>
+        </div>
+        <div class="card reveal d6">
+          <div class="ph"><img src="./assets/research/painted-sweetlips.webp" alt="Painted Sweetlips" /><span class="card-tag">7 bottles · 210 g</span></div>
+          <div class="card-name">Painted Sweetlips</div>
+          <div class="card-latin">Diagramma pictum</div>
+          <div class="card-text">Young fish wear bold black-and-white stripes that change as they grow. Found around coral reefs.</div>
+        </div>
       </div>
     </div>
   </section>
@@ -694,7 +798,6 @@
             <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor A</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
             <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor B</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
             <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor C</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
-            <tr class="ours"><td><div class="ph" data-label="Img"></div></td><td class="prod">ATLANDIS</td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -737,7 +840,7 @@
   <section class="slide slide-feature" data-scene="edu" data-chapter="Base Intro">
     <div class="feat-col">
       <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>03 / Education</div>
-      <h2 class="feat-title reveal fd2">Clean more.<br /><em>Discover</em> more.</h2>
+      <h2 class="feat-title reveal fd2">Bring marine conservation education <em>beyond classrooms</em>.</h2>
     </div>
   </section>
 
@@ -820,6 +923,117 @@
     <button class="nav-btn" id="btnFullscreen" title="Fullscreen (F)">⛶</button>
   </div>
 </footer>
+
+<!-- Beach litter charts (2D slide): line chart with crosshair tooltip, ranked bars with hover tooltip -->
+<div class="chart-tip" id="chartTip"></div>
+<script>
+(function () {
+  const YEARS = [2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+  const BEACH = [247,238,263,307,357,388,626,804,1014,1213,1123,1053,1144,1121,1387,1473]; // FEHD: non-gazetted beaches / unallocated coastal areas, t
+  const GAZ = [3483,3548,3401,3336,3350,3297,3672,2724,2618,2360,2071,1583,1575,1465,1519,1555]; // LCSD: gazetted beaches, t
+  const WATERS = [11368,11100,10996,10900,11265,11484,11795,11642,11534,11006,10327,2497,2662,2404,2281,2340]; // HK waters (Marine Dept), t; before 2021 estimated by volume
+  const TOP = [ // Here In Nature 2024: items recorded across 109 clean-up records
+    ['Plastic bottles', 38132, true],
+    ['Plastic bottle caps', 9736],
+    ['Food wrappers', 6176],
+    ['Fishing nets & ropes', 5926],
+    ['Hard plastic food containers', 4412],
+  ];
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const tip = document.getElementById('chartTip');
+  const fmt = (n) => n.toLocaleString('en-US');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 12, x + 14) + 'px';
+    tip.style.top = Math.max(12, y - h - 12) + 'px';
+  }
+  const hideTip = () => { tip.style.opacity = 0; };
+
+  // ---- line chart ----
+  const box = document.getElementById('litterLine');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const MONO = 'JetBrains Mono, monospace';
+  function drawLine() {
+    box.innerHTML = '';
+    const W = box.clientWidth, H = box.clientHeight;
+    if (!W || !H) return;
+    const m = { l: 44, r: 62, t: 14, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b, yMax = 4000;
+    const X = (i) => m.l + (i / (YEARS.length - 1)) * iw, Y = (v) => m.t + ih - (v / yMax) * ih;
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Debris on gazetted beaches fell from 3,483 t in 2010 to 1,555 t in 2025; on non-gazetted beaches and other coastal areas it rose from 247 t to 1,473 t' }, box);
+    [0, 1000, 2000, 3000, 4000].forEach((v) => {
+      el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v ? 'rgba(15,23,42,0.07)' : 'rgba(15,23,42,0.22)', 'stroke-width': 1 }, svg);
+      el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, 'font-family': MONO, fill: '#94a3b8' }, svg).textContent = fmt(v);
+    });
+    YEARS.forEach((yr, i) => {
+      if (i % 3 === 0 || i === YEARS.length - 1)
+        el('text', { x: X(i), y: H - 6, 'text-anchor': 'middle', 'font-size': 11, 'font-family': MONO, fill: '#94a3b8' }, svg).textContent = yr;
+    });
+    const SERIES = [ // context (grey) first, focus (cyan) on top
+      { data: GAZ, color: '#94a3b8' },
+      { data: BEACH, color: '#0284c7', area: 'rgba(2,132,199,0.08)' },
+    ];
+    SERIES.forEach((S, k) => {
+      const pts = S.data.map((v, i) => X(i) + ',' + Y(v));
+      if (S.area) el('path', { d: 'M' + pts.join(' L') + ' L' + X(S.data.length - 1) + ',' + Y(0) + ' L' + X(0) + ',' + Y(0) + 'Z', fill: S.area }, svg);
+      const line = el('polyline', { points: pts.join(' '), fill: 'none', stroke: S.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+      const len = line.getTotalLength();
+      line.style.strokeDasharray = len; line.style.strokeDashoffset = len;
+      line.getBoundingClientRect();
+      line.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(0.22,1,0.36,1) ' + (0.4 + k * 0.25) + 's'; line.style.strokeDashoffset = 0;
+    });
+    // selective labels: both series at the start and the end; end labels pushed apart (the lines nearly meet in 2025)
+    const last = YEARS.length - 1;
+    const lab = (x, y, txt, anchor) => el('text', { x, y, 'text-anchor': anchor, 'font-size': 13, 'font-weight': 600, 'font-family': 'Space Grotesk, sans-serif', fill: '#0a1628' }, svg).textContent = txt;
+    SERIES.forEach((S) => [0, last].forEach((i) => el('circle', { cx: X(i), cy: Y(S.data[i]), r: 4, fill: S.color, stroke: '#ffffff', 'stroke-width': 2 }, svg)));
+    lab(X(0) + 8, Y(GAZ[0]) - 10, fmt(GAZ[0]) + ' t', 'start');
+    lab(X(0) + 8, Y(BEACH[0]) - 10, fmt(BEACH[0]) + ' t', 'start');
+    let yG = Y(GAZ[last]) + 4, yB = Y(BEACH[last]) + 4;
+    if (yB - yG < 16) { const mid = (yG + yB) / 2; yG = mid - 8; yB = mid + 8; }
+    lab(X(last) + 10, yG, fmt(GAZ[last]) + ' t', 'start');
+    lab(X(last) + 10, yB, fmt(BEACH[last]) + ' t', 'start');
+    // hover: crosshair + focus dots + tooltip
+    const cross = el('line', { y1: m.t, y2: m.t + ih, stroke: 'rgba(15,23,42,0.25)', 'stroke-width': 1, opacity: 0 }, svg);
+    const dots = SERIES.map((S) => el('circle', { r: 5, fill: S.color, stroke: '#ffffff', 'stroke-width': 2, opacity: 0 }, svg));
+    const hit = el('rect', { x: m.l - 10, y: 0, width: iw + 20, height: H, fill: 'transparent' }, svg);
+    hit.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(last, Math.round(((px - m.l) / iw) * last)));
+      cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', 1);
+      SERIES.forEach((S, k) => { dots[k].setAttribute('cx', X(i)); dots[k].setAttribute('cy', Y(S.data[i])); dots[k].setAttribute('opacity', 1); });
+      showTip('<b>' + YEARS[i] + '</b>' +
+        '<span class="v">' + fmt(BEACH[i]) + ' t</span> non-gazetted beaches &amp; coastal areas<br>' +
+        '<span class="v">' + fmt(GAZ[i]) + ' t</span> gazetted beaches<br>' +
+        fmt(WATERS[i]) + ' t in Hong Kong waters' + (YEARS[i] < 2021 ? ' (estimated by volume)' : ''), e.clientX, e.clientY);
+    });
+    hit.addEventListener('pointerleave', () => { cross.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); hideTip(); });
+  }
+
+  // ---- ranked bars ----
+  const bars = document.getElementById('litterBars');
+  const max = TOP[0][1];
+  TOP.forEach(([name, n, ours], i) => {
+    const row = document.createElement('div'); row.className = 'bar-row' + (ours ? ' ours' : '');
+    row.innerHTML = '<div class="bar-name">' + esc(name) + (ours ? '<span class="bar-flag">ATLANDIS</span>' : '') + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (n / max * 100) + '%;transition-delay:' + (0.5 + i * 0.07) + 's"></div></div>' +
+      '<div class="bar-val">' + fmt(n) + '</div>';
+    row.addEventListener('pointermove', (e) => showTip('<b>#' + (i + 1) + '</b><span class="v">' + fmt(n) + '</span> ' + esc(name.toLowerCase()) + ' recorded in 2024', e.clientX, e.clientY));
+    row.addEventListener('pointerleave', hideTip);
+    bars.appendChild(row);
+  });
+
+  // draw when the slide becomes visible (it has no size while hidden), and on resize
+  const slide = box.closest('.slide');
+  let drawn = false;
+  new MutationObserver(() => {
+    const on = slide.classList.contains('active');
+    if (on && !drawn) { drawn = true; requestAnimationFrame(drawLine); }
+    if (!on) { drawn = false; hideTip(); }
+  }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', () => { if (slide.classList.contains('active')) drawLine(); });
+})();
+</script>
 
 <script src="./assets/models_bundle.js"></script>
 
