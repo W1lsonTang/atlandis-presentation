@@ -198,6 +198,12 @@
 
   /* Education: CSS3D screen layer + species ladder */
   #screenCssLayer { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  /* Demo: index.html, full screen above the 3D stage, below the deck chrome */
+  #demoFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 3; opacity: 0; pointer-events: none; transition: opacity 0.8s var(--ease); background: transparent; }
+  #demoFrame.show { opacity: 1; pointer-events: auto; }
+  .slide-demo { align-items: flex-start; }
+  .slide-demo .demo-tag { display: inline-flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(255,255,255,0.86); backdrop-filter: blur(10px); border: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); }
   #screenCssLayer iframe { border: 0; background: #e6f5f6; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); }
   #screenCssLayer iframe.show { opacity: 1; }
   .tier-row {
@@ -411,40 +417,23 @@
   .ph:has(img)::after, .ph:has(video)::after { content: none; }
   .tbd { background: rgba(2, 132, 199, 0.07); box-shadow: inset 0 -1px 0 rgba(2, 132, 199, 0.35); padding: 0 3px; }
 
-  /* Beach litter charts */
-  .litter { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(32px, 4.5vw, 72px); align-items: start; }
-  .page-lead b, .chart-sub b { color: var(--ink); font-weight: 600; }
-  .chart-head { margin-bottom: 14px; }
-  .chart-title { font-family: var(--font-display); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-  .chart-sub { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
-  .legend .key { display: inline-flex; align-items: center; gap: 7px; }
-  .legend i { width: 14px; height: 2px; border-radius: 1px; }
+  /* Beach litter (editorial: one chart + two figures) */
+  .litter { display: grid; grid-template-columns: 1.7fr 1fr; gap: clamp(40px, 6vw, 110px); align-items: center; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-bottom: 18px; font-size: 13px; color: var(--ink-soft); }
+  .legend .key { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 16px; height: 2px; border-radius: 1px; }
+  .legend .unit { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .chart-box { position: relative; height: clamp(220px, 40vh, 400px); }
+  .slide.active .chart-box { pointer-events: auto; }
+  .chart-box svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .figures { display: flex; flex-direction: column; gap: clamp(28px, 5vh, 52px); }
+  .figure + .figure { padding-top: clamp(28px, 5vh, 52px); border-top: 1px solid var(--line); }
+  .fig-n { font-family: var(--font-display); font-size: clamp(56px, 6.4vw, 104px); font-weight: 600; letter-spacing: -0.05em; line-height: 0.9; color: var(--cyan); }
+  .fig-n.ink { color: var(--ink); }
+  .fig-l { margin-top: 14px; max-width: 18em; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.45; color: var(--ink-soft); }
   .source a { color: inherit; text-decoration: underline; text-decoration-color: rgba(148,163,184,0.6); text-underline-offset: 2px; }
   .slide.active .source a { pointer-events: auto; }
   .source a:hover { color: var(--cyan); }
-  .chart-box { position: relative; height: clamp(160px, 25vh, 270px); }
-  .slide.active .chart-box, .slide.active .bars { pointer-events: auto; }
-  .chart-box svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .litter .stats { margin-top: 18px; }
-  .litter .stat-n { font-size: clamp(24px, 2.4vw, 36px); }
-  .bars { display: flex; flex-direction: column; gap: 4px; }
-  .bar-row { display: grid; grid-template-columns: minmax(170px, 15em) 1fr 64px; align-items: center; gap: 14px; padding: clamp(8px, 1.8vh, 16px) 0; cursor: default; }
-  .bar-name { font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar-flag { margin-left: 8px; padding: 2px 6px; vertical-align: 2px; background: var(--cyan); color: #ffffff; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; }
-  .bar-row.ours .bar-name { font-weight: 600; }
-  .bar-row:not(.ours) .bar-fill { background: #b6c2cf; }
-  .bar-row:not(.ours):hover .bar-fill { background: #94a3b8; }
-  .bars-note { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-  .bars-note b { font-family: var(--font-display); font-size: 20px; color: var(--cyan); margin-right: 4px; }
-  .bar-name small { color: var(--ink-muted); font-size: 11px; margin-left: 4px; }
-  .bar-track { position: relative; height: 18px; }
-  .bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--cyan); border-radius: 0 4px 4px 0; transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease); }
-  .slide.active .bar-fill { transform: scaleX(1); }
-  .bar-val { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); text-align: right; }
-  .bar-row.ours .bar-val { color: var(--ink); font-weight: 600; }
-  .bar-row:hover .bar-name, .bar-row:hover .bar-val { color: var(--ink); }
-  .bar-row:hover .bar-fill { background: #0369a1; }
   .chart-tip {
     position: fixed; z-index: 30; pointer-events: none; opacity: 0; transition: opacity 0.12s ease;
     padding: 8px 11px; background: #ffffff; border: 1px solid rgba(15,23,42,0.12); box-shadow: 0 6px 20px rgba(15,23,42,0.10);
@@ -497,6 +486,76 @@
   .card-name { margin-top: 16px; font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
   .card-text { margin-top: 10px; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
 
+  /* Progress (Base | Robot) */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 64px); align-content: center; }
+  .duo-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 12px; margin-bottom: clamp(16px, 2.6vh, 26px); border-bottom: 1px solid rgba(15,23,42,0.16);
+    font-family: var(--font-display); font-size: clamp(22px, 2vw, 28px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .duo-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+  .duo-row { display: flex; gap: clamp(18px, 2vw, 30px); align-items: flex-start; }
+  .phone { flex: none; height: clamp(260px, 46vh, 430px); aspect-ratio: 390 / 844; padding: 6px; border-radius: 26px; background: #0f172a; box-shadow: 0 14px 34px rgba(15,23,42,0.18); }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 20px; }
+  .facts { list-style: none; display: flex; flex-direction: column; gap: 18px; padding-top: 4px; }
+  .facts li { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+  .facts b { display: block; margin-bottom: 3px; font-family: var(--font-display); font-size: clamp(16px, 1.35vw, 19px); font-weight: 600; color: var(--ink); }
+  .clip { aspect-ratio: 16 / 9; max-height: 34vh; background: #0f172a; overflow: hidden; }
+  .clip video { display: block; height: 100%; width: 100%; object-fit: cover; }
+  .issues { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(18px, 2.4vw, 36px); margin-top: clamp(14px, 2.4vh, 24px); }
+  .iss-g { margin: 0 0 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+  .issues ol { list-style: none; }
+  .iss { display: grid; grid-template-columns: 26px 1fr; column-gap: 6px; padding: clamp(5px, 1vh, 9px) 0; border-bottom: 1px solid var(--line); }
+  .iss-n { grid-row: span 2; padding-top: 3px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--cyan); }
+  .iss-t { font-family: var(--font-display); font-size: clamp(15px, 1.2vw, 17px); font-weight: 600; color: var(--ink); }
+  .iss-fix { margin-top: 2px; font-size: 13.5px; color: var(--ink-soft); }
+  .iss-fix::before { content: '→ '; color: var(--cyan); }
+  .nxs { list-style: none; }
+  .nx { display: grid; grid-template-columns: 40px 1fr; gap: 10px; padding: clamp(14px, 2.6vh, 24px) 0; border-bottom: 1px solid var(--line); }
+  .nx-n { padding-top: 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--cyan); }
+  .nx-t { font-family: var(--font-display); font-size: clamp(19px, 1.7vw, 24px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .nx-d { margin-top: 4px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+  @media (max-width: 960px) { .duo { grid-template-columns: 1fr; } .duo-row { flex-direction: column; } .clip { max-width: 100%; } }
+
+  /* Existing solutions (neutral: photo + one line each) */
+  .sols { display: grid; gap: clamp(20px, 2.6vw, 40px); align-items: start; align-content: center; }
+  .sols-3 { grid-template-columns: repeat(3, 1fr); }
+  .sols-2 { grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 4vw, 64px); }
+  .sol-img { overflow: hidden; background: #eef3f7; border: 1px solid var(--line); }
+  .sols-3 .sol-img { aspect-ratio: 5 / 4; max-height: 44vh; }
+  .sols-2 .sol-img { aspect-ratio: 16 / 10; max-height: 46vh; }
+  .sol-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .sol-img.contain img { object-fit: contain; }
+  .sol:hover .sol-img img { transform: scale(1.03); }
+  .sol figcaption { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(15,23,42,0.16); }
+  .sol-n { grid-row: span 2; padding-top: 5px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--cyan); }
+  .sol-t { font-family: var(--font-display); font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .sol-d { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); max-width: 34em; }
+  @media (max-width: 960px) { .sols-3, .sols-2 { grid-template-columns: 1fr; } }
+
+  /* Existing solutions (pros / cons) */
+  .products { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .product .ph { aspect-ratio: 16 / 10; max-height: 12vh; }
+  .products.shots { grid-template-columns: repeat(4, 1fr); }
+  .products.shots .ph { aspect-ratio: 4 / 3; max-height: 20vh; width: 100%; overflow: hidden; }
+  .products.shots .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .products.shots .ph.contain { background: #ffffff; }
+  .products.shots .ph.contain img { object-fit: contain; padding: 6%; box-sizing: border-box; }
+  .product-name { margin-top: 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 64px); align-content: start; }
+  .pc-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(15,23,42,0.16);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
+  .pc-head::before { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .pros .pc-head::before { background: var(--cyan); }
+  .cons .pc-head::before { background: #94a3b8; }
+  .pc-list { list-style: none; }
+  .pc-item { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: clamp(9px, 1.6vh, 15px) 12px; border-bottom: 1px solid var(--line); }
+  .pc-n { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--ink-muted); padding-top: 4px; }
+  .pc-t { font-family: var(--font-display); font-size: clamp(16px, 1.35vw, 19px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .pc-d { margin-top: 3px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+  .pros .pc-n { color: var(--cyan); }
+  .pc-item.gap { background: rgba(2,132,199,0.05); box-shadow: inset 2px 0 0 var(--cyan); }
+  .pc-item.gap .pc-t, .pc-item.gap .pc-n { color: var(--cyan); }
+  .pc-flag { margin-left: 8px; padding: 2px 6px; vertical-align: 2px; background: var(--cyan); color: #ffffff; font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  @media (max-width: 960px) { .products { grid-template-columns: repeat(3, 1fr); } .pc { grid-template-columns: 1fr; } }
+
   /* Competitor table */
   .cmp { width: 100%; border-collapse: collapse; font-size: clamp(13px, 1vw, 15px); }
   .cmp th {
@@ -515,6 +574,15 @@
   .problem { margin: auto; max-width: 1000px; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .problem .feat-eyebrow { margin-bottom: 26px; }
   .problem-q { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 52px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.18; color: var(--ink); }
+  .combine { display: flex; align-items: stretch; justify-content: center; gap: clamp(14px, 2vw, 28px); margin-top: clamp(40px, 7vh, 72px); }
+  .cb-item { display: flex; flex-direction: column; gap: 8px; min-width: clamp(170px, 15vw, 240px); padding: 18px 24px; border: 1px solid var(--line); background: #ffffff; text-align: left; }
+  .cb-k { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+  .cb-t { font-family: var(--font-display); font-size: clamp(18px, 1.6vw, 24px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+  .cb-item.ours { background: var(--cyan); border-color: var(--cyan); }
+  .cb-item.ours .cb-k { color: rgba(255,255,255,0.75); }
+  .cb-item.ours .cb-t { color: #ffffff; letter-spacing: 0.08em; }
+  .cb-op { align-self: center; font-family: var(--font-display); font-size: clamp(22px, 2vw, 30px); font-weight: 300; color: var(--ink-muted); }
+  @media (max-width: 760px) { .combine { flex-direction: column; align-items: center; } }
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 40px; }
   .chip { padding: 10px 16px; border: 1px solid var(--line); background: #ffffff; font-size: 14px; color: var(--ink-soft); }
   .chip b { margin-right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--cyan); }
@@ -690,116 +758,70 @@
     </div>
   </section>
 
-  <!-- BACKGROUND RESEARCH (3–4 min) · 01 BEACH LITTER (charts are drawn by the litter script below) -->
+  <!-- BACKGROUND RESEARCH (3–4 min) · 01 BEACH LITTER (chart drawn by the litter script below) -->
   <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
     <div class="page">
       <header class="page-head">
-        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 01</div>
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research</div>
         <h2 class="page-title reveal d2">Beach <em>litter</em>.</h2>
-        <p class="page-lead reveal d2">Regularly cleaned gazetted beaches now collect <b>half</b> the debris of 2010. Other beaches and coastal areas collect <b>six times</b> as much. The most common item: <b>plastic bottles</b>.</p>
       </header>
       <div class="page-body litter">
-        <div class="litter-col reveal d3">
-          <div class="chart-head"><div class="chart-title">Debris collected on Hong Kong's coast</div><div class="chart-sub">Metric tons per year, 2010–2025</div>
-            <div class="legend"><span class="key"><i style="background:#0284c7"></i>Non-gazetted beaches &amp; other coastal areas (FEHD)</span><span class="key"><i style="background:#94a3b8"></i>Gazetted beaches (LCSD)</span></div></div>
+        <div class="litter-chart reveal d3">
+          <div class="legend"><span class="key"><i style="background:#0284c7"></i>Non-gazetted beaches &amp; coastal areas</span><span class="key"><i style="background:#94a3b8"></i>Gazetted beaches</span><span class="unit">Tonnes per year</span></div>
           <div class="chart-box" id="litterLine"></div>
-          <div class="stats">
-            <div class="stat"><div class="stat-n">×6.0</div><div class="stat-l">Non-gazetted &amp; coastal areas<br />247 t → 1,473 t</div></div>
-            <div class="stat"><div class="stat-n">−55%</div><div class="stat-l">Gazetted beaches<br />3,483 t → 1,555 t</div></div>
-            <div class="stat"><div class="stat-n">5,577 t</div><div class="stat-l">All marine refuse collected<br />in Hong Kong, 2025</div></div>
-          </div>
         </div>
-        <div class="litter-col reveal d4">
-          <div class="chart-head"><div class="chart-title">Most common items on Hong Kong's coast, 2024</div><div class="chart-sub">Items counted in 109 clean-up records (citizen science)</div></div>
-          <div class="bars" id="litterBars"></div>
-          <div class="bars-note"><b>3.9×</b> more plastic bottles than the next item, and bottles are what ATLANDIS collects.</div>
+        <div class="figures">
+          <div class="figure reveal d4"><div class="fig-n">×6</div><div class="fig-l">more litter collected on non-gazetted coast since 2010</div></div>
+          <div class="figure reveal d5"><div class="fig-n ink">38,132</div><div class="fig-l">plastic bottles found in 2024, the most common item</div></div>
         </div>
       </div>
-      <div class="source reveal d5">Sources: EPD Clean Shorelines, <a href="https://www.epd.gov.hk/epd/clean_shorelines/files/2025_see_data/Textversion2025_TC_2025.pdf" target="_blank" rel="noopener">annual marine refuse collected 2010–2025</a> · Here In Nature (在山田海), 2024 Hong Kong coastal litter monitoring (top items)</div>
+      <div class="source reveal d6">Sources: <a href="https://www.epd.gov.hk/epd/clean_shorelines/files/2025_see_data/Textversion2025_TC_2025.pdf" target="_blank" rel="noopener">EPD Clean Shorelines, 2010–2025</a> · Here In Nature (在山田海), 2024</div>
     </div>
   </section>
 
-  <!-- BACKGROUND RESEARCH · 02 ECO-EDUCATION -->
-  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
+  <!-- EXISTING SOLUTIONS 01 / 02: eco-education -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Existing Solutions">
     <div class="page">
       <header class="page-head">
-        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 02</div>
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Existing Solutions · 01 / 02</div>
         <h2 class="page-title reveal d2">Eco-<em>education</em>.</h2>
+        <p class="page-lead reveal d2">How the public learns about the ocean today.</p>
       </header>
-      <div class="page-body split rev edu-split">
-        <figure class="shot reveal d3">
-          <img src="./assets/research/etv.png" alt="Ocean-themed programmes on Hong Kong ETV" />
-          <figcaption>Ocean-themed programmes on ETV</figcaption>
+      <div class="page-body sols sols-3">
+        <figure class="sol reveal d3">
+          <div class="sol-img contain"><img src="./assets/research/etv.png" alt="" /></div>
+          <figcaption><span class="sol-n">01</span><div class="sol-t">ETV programmes</div><div class="sol-d">Ocean-themed Educational Television programmes, used in class.</div></figcaption>
         </figure>
-        <div class="edu-right">
-        <ol class="steps">
-          <li class="step reveal d3"><span class="step-n">01</span><div><div class="step-t">ESD is a priority</div><div class="step-d">One of EDB's 8 focus areas, built into the curriculum and values education.</div></div></li>
-          <li class="step reveal d4"><span class="step-n">02</span><div><div class="step-t">Resources already exist</div><div class="step-d">ETV programmes, school beach clean-ups, service learning.</div></div></li>
-          <li class="step ours reveal d5"><span class="step-n">03</span><div><div class="step-t">ATLANDIS fits in</div><div class="step-d">It joins the clean-ups schools already run: an animal-shaped robot teaching on the beach.</div></div></li>
-        </ol>
-        <div class="takeaway reveal d6">
-          <div class="takeaway-t">We don't change habits. <em>We follow them.</em></div>
-          <div class="takeaway-tags"><span>No new behaviour</span><span>No extra learning cost</span></div>
-        </div>
-        </div>
+        <figure class="sol reveal d4">
+          <div class="sol-img"><img src="./assets/research/workshop.webp" alt="" /></div>
+          <figcaption><span class="sol-n">02</span><div class="sol-t">Workshops</div><div class="sol-d">Beach clean-up workshops run by schools, NGOs and companies.</div></figcaption>
+        </figure>
+        <figure class="sol reveal d5">
+          <div class="sol-img contain"><img src="./assets/research/gov-promo.webp" alt="" /></div>
+          <figcaption><span class="sol-n">03</span><div class="sol-t">Government promotion</div><div class="sol-d">Campaigns and reading materials on keeping the coast clean.</div></figcaption>
+        </figure>
       </div>
-      <div class="source reveal d6" style="margin-top: 0">Sources: Education Bureau (EDB) · Hong Kong Educational Television (ETV)</div>
+      <div class="source reveal d6">Sources: Education Bureau (EDB) · Hong Kong Educational Television (ETV)</div>
     </div>
   </section>
 
-  <!-- BACKGROUND RESEARCH · 03 SEA ANIMALS (the same four species unlock on the result screen) -->
-  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
+  <!-- EXISTING SOLUTIONS 02 / 02: beach cleaning -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Existing Solutions">
     <div class="page">
       <header class="page-head">
-        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 03</div>
-        <h2 class="page-title reveal d2">Sea <em>animals</em>.</h2>
-        <p class="page-lead reveal d2">Four local species, each matched to the weight of plastic bottles collected.</p>
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Existing Solutions · 02 / 02</div>
+        <h2 class="page-title reveal d2">Beach <em>cleaning</em>.</h2>
+        <p class="page-lead reveal d2">How litter is removed from beaches today.</p>
       </header>
-      <div class="page-body cards" style="align-content: center;">
-        <div class="card reveal d3">
-          <div class="ph"><img src="./assets/research/hermit-crab.webp" alt="Hermit Crab" /><span class="card-tag">1 bottle · 30 g</span></div>
-          <div class="card-name">Hermit Crab</div>
-          <div class="card-latin">Clibanarius longitarsus</div>
-          <div class="card-text">Has a soft body and lives in an empty shell. As it grows, it has to find a bigger one.</div>
-        </div>
-        <div class="card reveal d4">
-          <div class="ph"><img src="./assets/research/sand-star.webp" alt="Sand Star" /><span class="card-tag">3 bottles · 90 g</span></div>
-          <div class="card-name">Sand Star</div>
-          <div class="card-latin">Archaster typicus</div>
-          <div class="card-text">Lives on sandy seabeds, hidden by its sandy colours. It moves on hundreds of tiny tube feet.</div>
-        </div>
-        <div class="card reveal d5">
-          <div class="ph"><img src="./assets/research/spotted-jellyfish.webp" alt="Spotted Jellyfish" /><span class="card-tag">5 bottles · 150 g</span></div>
-          <div class="card-name">Spotted Jellyfish</div>
-          <div class="card-latin">Mastigias albipunctatus</div>
-          <div class="card-text">Drifts with a spotted bell. Tiny algae inside its body turn sunlight into energy.</div>
-        </div>
-        <div class="card reveal d6">
-          <div class="ph"><img src="./assets/research/painted-sweetlips.webp" alt="Painted Sweetlips" /><span class="card-tag">7 bottles · 210 g</span></div>
-          <div class="card-name">Painted Sweetlips</div>
-          <div class="card-latin">Diagramma pictum</div>
-          <div class="card-text">Young fish wear bold black-and-white stripes that change as they grow. Found around coral reefs.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BACKGROUND RESEARCH · 04 COMPETITORS -->
-  <section class="slide slide-page" data-scene="page" data-chapter="Background Research">
-    <div class="page">
-      <header class="page-head">
-        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research · 04</div>
-        <h2 class="page-title reveal d2">Existing <em>solutions</em>.</h2>
-      </header>
-      <div class="page-body reveal d3">
-        <table class="cmp">
-          <thead><tr><th></th><th>Product</th><th>Approach</th><th>Strengths</th><th>Limitations</th></tr></thead>
-          <tbody>
-            <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor A</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
-            <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor B</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
-            <tr><td><div class="ph" data-label="Img"></div></td><td class="prod"><span class="tbd">Competitor C</span></td><td><span class="tbd">How it works</span></td><td><span class="tbd">Strengths</span></td><td><span class="tbd">Limitations</span></td></tr>
-          </tbody>
-        </table>
+      <div class="page-body sols sols-2">
+        <figure class="sol reveal d3">
+          <div class="sol-img"><img src="./assets/research/manual-cleanup.webp" alt="" /></div>
+          <figcaption><span class="sol-n">01</span><div class="sol-t">Manual clean-up</div><div class="sol-d">Volunteers and cleaning staff collect litter by hand with gloves, tongs and bags.</div></figcaption>
+        </figure>
+        <figure class="sol reveal d4">
+          <div class="sol-img"><img src="./assets/research/robot-1.webp" alt="" /></div>
+          <figcaption><span class="sol-n">02</span><div class="sol-t">Cleaning robots</div><div class="sol-d">Tracked machines sieve the sand and collect litter, driven remotely or on their own.</div></figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -808,11 +830,13 @@
   <section class="slide slide-page" data-scene="page" data-chapter="Problem Statement">
     <div class="problem">
       <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Problem Statement<span class="feat-eyebrow-line"></span></div>
-      <h2 class="problem-q reveal d2">How might we <span class="tbd">…</span><br />so that <em><span class="tbd">…</span></em>?</h2>
-      <div class="chips reveal d4">
-        <div class="chip"><b>01</b><span class="tbd">Pain point</span></div>
-        <div class="chip"><b>02</b><span class="tbd">Pain point</span></div>
-        <div class="chip"><b>03</b><span class="tbd">Pain point</span></div>
+      <h2 class="problem-q reveal d2">How might we design an <em>interactive</em> system that <em>cleans beaches</em> and helps raise the public's <em>environmental awareness</em>?</h2>
+      <div class="combine">
+        <div class="cb-item reveal d3"><span class="cb-k">Existing solution</span><span class="cb-t">Eco-education</span></div>
+        <span class="cb-op reveal d4">+</span>
+        <div class="cb-item reveal d4"><span class="cb-k">Existing solution</span><span class="cb-t">Professional cleaning</span></div>
+        <span class="cb-op reveal d5">=</span>
+        <div class="cb-item ours reveal d5"><span class="cb-k">We combine them</span><span class="cb-t">ATLANDIS</span></div>
       </div>
     </div>
   </section>
@@ -844,31 +868,78 @@
     </div>
   </section>
 
-  <!-- DEMO: put a <video src="..." controls></video> inside the .ph -->
-  <section class="slide slide-page" data-scene="page" data-chapter="Demo">
+  <!-- DEMO: the live demo (index.html) in a full-screen iframe. Coming from Education it is a hand-off:
+       the deck freezes on the console-screen close-up, the demo loads at the same framing, crossfades in, then pulls back. -->
+  <section class="slide slide-demo" data-scene="demo" data-chapter="Demo">
+    <div class="demo-tag reveal d1"><span class="feat-eyebrow-line"></span>Live Demo</div>
+  </section>
+
+  <!-- PROGRESS · NOW (Base: phone prototype · Robot: video + open issues) -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Progress">
     <div class="page">
       <header class="page-head">
-        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Demo</div>
-        <h2 class="page-title reveal d2">See it <em>in action</em>.</h2>
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Progress · 01 / 02</div>
+        <h2 class="page-title reveal d2">Where we <em>are</em>.</h2>
       </header>
-      <div class="page-body demo-wrap reveal d3">
-        <div class="ph" data-label="Video · Demo (16:9)"></div>
+      <div class="page-body duo">
+        <div class="duo-col reveal d3">
+          <div class="duo-head"><span>Base</span><span class="duo-tag">Phone prototype</span></div>
+          <div class="duo-row">
+            <div class="phone"><img src="./assets/research/ble-app.webp" alt="Phone app driving the robot over Bluetooth" /></div>
+            <ul class="facts">
+              <li><b>Phone only</b>A web app drives the robot over Bluetooth or USB: arrows, stop, speed.</li>
+              <li><b>No physical base yet</b>The console exists only as the 3D design shown earlier.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="duo-col reveal d4">
+          <div class="duo-head"><span>Robot</span><span class="duo-tag">Working prototype</span></div>
+          <div class="clip"><video autoplay muted loop playsinline><source src="./assets/research/robot-prototype.webm" type="video/webm" /><source src="./assets/research/robot-prototype.mp4" type="video/mp4" /></video></div>
+          <div class="issues">
+            <div>
+              <div class="iss-g">Shell</div>
+              <ol>
+                <li class="iss"><span class="iss-n">i</span><span class="iss-t">Shell size vs motion unit</span><span class="iss-fix">Modify the shell or add power</span></li>
+                <li class="iss"><span class="iss-n">ii</span><span class="iss-t">Sand resistance</span><span class="iss-fix">Assist wheel</span></li>
+                <li class="iss"><span class="iss-n">iii</span><span class="iss-t">Easy to get stuck</span><span class="iss-fix">Lift up the shell</span></li>
+              </ol>
+            </div>
+            <div>
+              <div class="iss-g">Control</div>
+              <ol>
+                <li class="iss"><span class="iss-n">i</span><span class="iss-t">Connecting method</span><span class="iss-fix">Use physical buttons</span></li>
+              </ol>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- FUTURE PLAN (2 min) -->
+  <!-- PROGRESS · NEXT (Base | Robot) -->
   <section class="slide slide-page" data-scene="page" data-chapter="Future Plan">
     <div class="page">
       <header class="page-head">
-        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Future Plan</div>
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Progress · 02 / 02</div>
         <h2 class="page-title reveal d2">What comes <em>next</em>.</h2>
       </header>
-      <div class="page-body timeline">
-        <div class="phase reveal d3"><div class="phase-idx">PHASE 01</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
-        <div class="phase reveal d4"><div class="phase-idx">PHASE 02</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
-        <div class="phase reveal d5"><div class="phase-idx">PHASE 03</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
-        <div class="phase reveal d6"><div class="phase-idx">PHASE 04</div><div class="phase-when"><span class="tbd">Timeframe</span></div><div class="phase-title"><span class="tbd">Milestone</span></div><div class="phase-text"><span class="tbd">What will be done.</span></div><div class="ph" data-label="Image"></div></div>
+      <div class="page-body duo">
+        <div class="duo-col reveal d3">
+          <div class="duo-head"><span>Base</span></div>
+          <ol class="nxs">
+            <li class="nx"><span class="nx-n">01</span><div><div class="nx-t">A real machine</div><div class="nx-d">Build the physical base, not just the phone app.</div></div></li>
+            <li class="nx"><span class="nx-n">02</span><div><div class="nx-t">Home for many robots</div><div class="nx-d">Dock, store and release several robots from one base.</div></div></li>
+            <li class="nx"><span class="nx-n">03</span><div><div class="nx-t">Solar charging</div><div class="nx-d">Power the base and recharge the robots on site.</div></div></li>
+          </ol>
+        </div>
+        <div class="duo-col reveal d4">
+          <div class="duo-head"><span>Robot</span></div>
+          <ol class="nxs">
+            <li class="nx"><span class="nx-n">01</span><div><div class="nx-t">A family of robots</div><div class="nx-d">Different bio-inspired forms, modelled on local sea animals.</div></div></li>
+            <li class="nx"><span class="nx-n">02</span><div><div class="nx-t">Each with its own job</div><div class="nx-d">Every robot collects a different type of litter.</div></div></li>
+            <li class="nx"><span class="nx-n">03</span><div><div class="nx-t">AI path-finding</div><div class="nx-d">Robots find litter and plan their own routes.</div></div></li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -883,14 +954,6 @@
   </section>
 
 </main>
-
-<!-- Education: bottles -> species ladder (click a tier to replay it on the console screen) -->
-<div class="tier-row" id="tierRow">
-  <button class="tier" data-n="1"><span class="tier-n">1</span><span class="tier-name">Hermit Crab</span></button>
-  <button class="tier" data-n="3"><span class="tier-n">3</span><span class="tier-name">Sand Star</span></button>
-  <button class="tier" data-n="5"><span class="tier-n">5</span><span class="tier-name">Spotted Jellyfish</span></button>
-  <button class="tier" data-n="7"><span class="tier-n">7</span><span class="tier-name">Painted Sweetlips</span></button>
-</div>
 
 <!-- Function index row: cued in on the overview, then stays as a chapter index (active item lit) -->
 <div class="ov-row" id="fnRow">
@@ -932,13 +995,6 @@
   const BEACH = [247,238,263,307,357,388,626,804,1014,1213,1123,1053,1144,1121,1387,1473]; // FEHD: non-gazetted beaches / unallocated coastal areas, t
   const GAZ = [3483,3548,3401,3336,3350,3297,3672,2724,2618,2360,2071,1583,1575,1465,1519,1555]; // LCSD: gazetted beaches, t
   const WATERS = [11368,11100,10996,10900,11265,11484,11795,11642,11534,11006,10327,2497,2662,2404,2281,2340]; // HK waters (Marine Dept), t; before 2021 estimated by volume
-  const TOP = [ // Here In Nature 2024: items recorded across 109 clean-up records
-    ['Plastic bottles', 38132, true],
-    ['Plastic bottle caps', 9736],
-    ['Food wrappers', 6176],
-    ['Fishing nets & ropes', 5926],
-    ['Hard plastic food containers', 4412],
-  ];
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const tip = document.getElementById('chartTip');
   const fmt = (n) => n.toLocaleString('en-US');
@@ -962,7 +1018,7 @@
     const m = { l: 44, r: 62, t: 14, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b, yMax = 4000;
     const X = (i) => m.l + (i / (YEARS.length - 1)) * iw, Y = (v) => m.t + ih - (v / yMax) * ih;
     const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Debris on gazetted beaches fell from 3,483 t in 2010 to 1,555 t in 2025; on non-gazetted beaches and other coastal areas it rose from 247 t to 1,473 t' }, box);
-    [0, 1000, 2000, 3000, 4000].forEach((v) => {
+    [0, 2000, 4000].forEach((v) => {
       el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v ? 'rgba(15,23,42,0.07)' : 'rgba(15,23,42,0.22)', 'stroke-width': 1 }, svg);
       el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, 'font-family': MONO, fill: '#94a3b8' }, svg).textContent = fmt(v);
     });
@@ -986,9 +1042,7 @@
     // selective labels: both series at the start and the end; end labels pushed apart (the lines nearly meet in 2025)
     const last = YEARS.length - 1;
     const lab = (x, y, txt, anchor) => el('text', { x, y, 'text-anchor': anchor, 'font-size': 13, 'font-weight': 600, 'font-family': 'Space Grotesk, sans-serif', fill: '#0a1628' }, svg).textContent = txt;
-    SERIES.forEach((S) => [0, last].forEach((i) => el('circle', { cx: X(i), cy: Y(S.data[i]), r: 4, fill: S.color, stroke: '#ffffff', 'stroke-width': 2 }, svg)));
-    lab(X(0) + 8, Y(GAZ[0]) - 10, fmt(GAZ[0]) + ' t', 'start');
-    lab(X(0) + 8, Y(BEACH[0]) - 10, fmt(BEACH[0]) + ' t', 'start');
+    SERIES.forEach((S) => el('circle', { cx: X(last), cy: Y(S.data[last]), r: 4, fill: S.color, stroke: '#ffffff', 'stroke-width': 2 }, svg));
     let yG = Y(GAZ[last]) + 4, yB = Y(BEACH[last]) + 4;
     if (yB - yG < 16) { const mid = (yG + yB) / 2; yG = mid - 8; yB = mid + 8; }
     lab(X(last) + 10, yG, fmt(GAZ[last]) + ' t', 'start');
@@ -1009,19 +1063,6 @@
     });
     hit.addEventListener('pointerleave', () => { cross.setAttribute('opacity', 0); dots.forEach((d) => d.setAttribute('opacity', 0)); hideTip(); });
   }
-
-  // ---- ranked bars ----
-  const bars = document.getElementById('litterBars');
-  const max = TOP[0][1];
-  TOP.forEach(([name, n, ours], i) => {
-    const row = document.createElement('div'); row.className = 'bar-row' + (ours ? ' ours' : '');
-    row.innerHTML = '<div class="bar-name">' + esc(name) + (ours ? '<span class="bar-flag">ATLANDIS</span>' : '') + '</div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + (n / max * 100) + '%;transition-delay:' + (0.5 + i * 0.07) + 's"></div></div>' +
-      '<div class="bar-val">' + fmt(n) + '</div>';
-    row.addEventListener('pointermove', (e) => showTip('<b>#' + (i + 1) + '</b><span class="v">' + fmt(n) + '</span> ' + esc(name.toLowerCase()) + ' recorded in 2024', e.clientX, e.clientY));
-    row.addEventListener('pointerleave', hideTip);
-    bars.appendChild(row);
-  });
 
   // draw when the slide becomes visible (it has no size while hidden), and on resize
   const slide = box.closest('.slide');
@@ -1853,7 +1894,7 @@ function ensureEduScreen() {
   return true;
 }
 function eduPose() {
-  // square-on to the screen, framing it at ~60% of the width, nudged up to clear the ladder
+  // square-on to the screen, filling most of the frame to the right of the text column
   const scr = EDU.scr; scr.updateWorldMatrix(true, false);
   const c = new THREE.Vector3(), n = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3();
   EDU.css.getWorldPosition(c);
@@ -1861,12 +1902,13 @@ function eduPose() {
   scr.getWorldScale(sc);
   const wWorld = EDU.w * sc.x;
   const vFov = THREE.MathUtils.degToRad(camera.fov), hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-  const dist = Math.max((wWorld / 0.46) / (2 * Math.tan(hFov / 2)), (wWorld * 0.44 / 0.42) / (2 * Math.tan(vFov / 2)));
-  return { pos: c.clone().addScaledVector(n, dist), tgt: c, sx: 0, sy: 0.06, rig: 0, orbitDir: -1 };
+  const wide = camera.aspect > 1.3;
+  const fw = wide ? 0.6 : 0.9; // share of the viewport width the screen takes
+  const dist = Math.max((wWorld / fw) / (2 * Math.tan(hFov / 2)), (wWorld * 0.44 / 0.8) / (2 * Math.tan(vFov / 2)));
+  return { pos: c.clone().addScaledVector(n, dist), tgt: c, sx: wide ? 0.13 : 0, sy: 0, rig: 0, orbitDir: -1 };
 }
 function playEdu(n) {
   EDU.n = n;
-  document.querySelectorAll('#tierRow .tier').forEach((b) => b.classList.toggle('active', +b.dataset.n === n));
   if (!EDU.ready) { EDU.pending = true; return; }
   try { EDU.frame.contentWindow.playResult(n); } catch (e) { EDU.frame.src = './result/index.html?embed=1&bottles=' + n; }
 }
@@ -1874,22 +1916,19 @@ function showEdu(on) {
   if (!EDU.css) return;
   EDU.css.visible = on;
   EDU.frame.classList.toggle('show', on);
-  document.getElementById('tierRow').classList.toggle('show', on);
 }
-document.querySelectorAll('#tierRow .tier').forEach((b) => b.addEventListener('click', () => playEdu(+b.dataset.n)));
 function enterEduSlide() {
   if (!ensureEduScreen()) return;
   showEdu(false);
-  document.querySelectorAll('#tierRow .tier').forEach((b) => b.classList.toggle('active', +b.dataset.n === EDU.n));
-  startMove(eduPose(), 2.6, () => { EDU.css.visible = true; EDU.frame.classList.add('show'); document.getElementById('tierRow').classList.add('show'); playEdu(EDU.n); });
+  startMove(eduPose(), 2.6, () => { EDU.css.visible = true; EDU.frame.classList.add('show'); playEdu(EDU.n); });
 }
 
 // ---------------------------------------------------------------------------
-// SLIDE 06 — CLOSING: pull out to a wide shot of the base with the robot parked beside it,
+// SLIDE 06 — CLOSING: pull out to a wide shot of the base on its own (no robot),
 // then keep orbiting very slowly (endless) while the tagline sits on top.
 // ---------------------------------------------------------------------------
 const END = {
-  tgt: new THREE.Vector3(0.30, 0.34, 0.50), radius: 4.7, height: 1.45, az: 0, spin: 0.07,
+  tgt: new THREE.Vector3(0.0, 0.45, 0.0), radius: 4.4, height: 1.45, az: 0, spin: 0.07,
   robotPos: new THREE.Vector3(0.62, 0, 1.30), robotYaw: 0.30,
 };
 POSES.end = {
@@ -1904,7 +1943,7 @@ function parkRobot() {
 }
 function enterEndSlide() {
   endIdle = false;
-  parkRobot();
+  crabGroup.visible = false; // closing shows the base alone
   setDoors(0);
   startMove(POSES.end, 2.6, () => { END.az = SHOT.azEnd; endIdle = true; });
 }
@@ -1952,7 +1991,9 @@ window.__overviewSeek = (t) => { if (sceneNow !== 'overview') goToSlide(slides.f
 // Stage a 3D scene (or hide the stage for 2D pages)
 function applyScene(scene, prevScene, cameBack) {
   sceneNow = scene;
-  const on3D = IS3D.has(scene);
+  // Education -> Demo: keep the last 3D frame (screen close-up) on screen until the demo crossfades over it
+  const handoff = scene === 'demo' && prevScene === 'edu';
+  const on3D = IS3D.has(scene) || handoff;
   stageEl.classList.toggle('visible', on3D);
   if (!on3D) { shot.active = false; move = null; }
   const carried = CLEAN.carried.length; // continuity: the bottles just collected
@@ -1971,7 +2012,8 @@ function applyScene(scene, prevScene, cameBack) {
     EDU.n = [1, 3, 5, 7].includes(carried) ? carried : 3;
     enterEduSlide();
   } else if (scene === 'end') enterEndSlide();
-  if (scene !== 'edu') showEdu(false);
+  if (scene !== 'edu' && !handoff) showEdu(false);
+  if (scene === 'demo') enterDemoSlide(); else leaveDemo();
   document.body.classList.toggle('edu-mode', scene === 'edu');
 }
 
@@ -2039,6 +2081,7 @@ function replayScene() {
   else if (sceneNow === 'clean') enterCleanSlide();
   else if (sceneNow === 'edu') playEdu(EDU.n);
   else if (sceneNow === 'end') enterEndSlide();
+  else if (sceneNow === 'demo') enterDemoSlide();
 }
 document.getElementById('btnResetCam').addEventListener('click', replayScene);
 
@@ -2089,6 +2132,49 @@ window.addEventListener('resize', () => {
 // 5. Render Loop
 // ============================================================================
 const clock = new THREE.Clock();
+
+// ---------------------------------------------------------------------------
+// DEMO: the live demo (index.html?handoff=1) in a full-screen iframe. It reports "ready" once it shows
+// the same screen close-up as the Education slide; we crossfade, then tell it to pull back.
+// Leaving the slide fades it out and unloads it (stops its audio and resets the demo).
+// ---------------------------------------------------------------------------
+const DEMO = { frame: null, ready: false, timer: 0 };
+function enterDemoSlide() {
+  leaveDemo();
+  const fr = document.createElement('iframe');
+  fr.id = 'demoFrame'; fr.title = 'ATLANDIS live demo'; fr.allow = 'autoplay; fullscreen';
+  fr.src = './demo.html?handoff=1';
+  document.body.appendChild(fr);
+  DEMO.frame = fr; DEMO.ready = false;
+  DEMO.timer = setTimeout(onDemoReady, 15000); // fallback if the ready message never comes
+}
+function onDemoReady() {
+  if (sceneNow !== 'demo' || !DEMO.frame || DEMO.ready) return;
+  DEMO.ready = true;
+  clearTimeout(DEMO.timer);
+  const fr = DEMO.frame;
+  fr.classList.add('show');
+  DEMO.timer = setTimeout(() => {
+    if (DEMO.frame !== fr) return;
+    stageEl.classList.remove('visible'); showEdu(false); // fully covered now
+    fr.contentWindow.postMessage({ type: 'atlandis-demo-start' }, '*');
+  }, 850);
+}
+function leaveDemo() {
+  clearTimeout(DEMO.timer);
+  const fr = DEMO.frame;
+  if (!fr) return;
+  DEMO.frame = null; DEMO.ready = false;
+  fr.classList.remove('show');
+  setTimeout(() => fr.remove(), 850);
+  window.focus();
+}
+window.addEventListener('message', (e) => {
+  if (!DEMO.frame || e.source !== DEMO.frame.contentWindow || !e.data) return;
+  if (e.data.type === 'atlandis-demo-ready') onDemoReady();
+  else if (e.data.type === 'atlandis-demo-nav') goToSlide(currentSlide + e.data.dir);
+  else if (e.data.type === 'atlandis-demo-release') { DEMO.frame.blur(); window.focus(); }
+});
 
 function animate() {
   requestAnimationFrame(animate);
