@@ -560,6 +560,82 @@
   .tgt-t { font-family: var(--font-display); font-size: clamp(20px, 1.9vw, 28px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; color: var(--ink); }
   .tgt-logo { display: block; height: clamp(60px, 9vh, 92px); width: auto; margin-top: clamp(12px, 2vh, 18px); }
   @media (max-width: 960px) { .tgt { grid-template-columns: 1fr; } }
+
+  /* Q&A appendix: Kano model */
+  .kano { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
+  .kano-fig svg { display: block; width: 100%; max-height: 58vh; overflow: visible; }
+  .kano-axis { stroke: rgba(15,23,42,0.28); stroke-width: 1; }
+  .kano-ax { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; fill: var(--ink-muted); }
+  .kc { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+  .kd { stroke: #fff; stroke-width: 2; }
+  .kl { font-family: var(--font-display); font-size: 15px; font-weight: 600; fill: var(--ink); }
+  .kl.muted { fill: var(--ink-soft); }
+  .slide.active .kano-fig, .slide.active .qcmp-wrap, .slide.active .stk, .slide.active .swot, .slide.active .risk-wrap { pointer-events: auto; }
+  .kano-list { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.4vh, 24px) clamp(20px, 2.4vw, 36px); }
+  .kcat-h { display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(15,23,42,0.16);
+    font-family: var(--font-display); font-size: clamp(17px, 1.45vw, 21px); font-weight: 600; color: var(--ink); }
+  .kcat-h i { width: 12px; height: 12px; border-radius: 3px; flex: none; align-self: center; }
+  .kcat-h span { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .kcat ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .kcat li { font-size: clamp(13px, 1.05vw, 15px); line-height: 1.4; color: var(--ink-soft); }
+
+  /* Q&A appendix: comparison matrix */
+  .qcmp-wrap { display: flex; flex-direction: column; justify-content: center; }
+  .qcmp { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .qcmp th, .qcmp td { padding: clamp(10px, 1.8vh, 16px) 10px; border-bottom: 1px solid var(--line); text-align: center; }
+  .qcmp thead th { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); vertical-align: bottom; border-bottom-color: rgba(15,23,42,0.16); }
+  .qcmp thead th:first-child { width: 26%; }
+  .qcmp tbody th { text-align: left; font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; color: var(--ink); }
+  .qcmp td { line-height: 0; }
+  /* yes = filled, partly = half-filled, no = empty ring (shape carries the meaning, not just colour) */
+  .qcmp .dot, .qcmp-key .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--cyan); vertical-align: middle; }
+  .qcmp .y .dot, .qcmp-key .y .dot { background: var(--cyan); }
+  .qcmp .p .dot, .qcmp-key .p .dot { background: linear-gradient(90deg, var(--cyan) 50%, transparent 50%); }
+  .qcmp .n .dot, .qcmp-key .n .dot { border-color: var(--ink-muted); }
+  .qcmp tr.us th, .qcmp tr.us td { background: rgba(2,132,199,0.07); border-bottom: 0; }
+  .qcmp tr.us th { color: var(--cyan); }
+  .qcmp-key { display: flex; gap: 22px; justify-content: flex-end; margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
+  .qcmp-key span { display: inline-flex; align-items: center; }
+  .qcmp-key b { margin-right: 8px; line-height: 0; }
+  .qcmp-key .dot { width: 14px; height: 14px; }
+
+  /* Q&A appendix: stakeholders */
+  .stk { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(12px, 1.4vw, 20px); align-content: center; }
+  .stk-card { padding: clamp(16px, 2.4vh, 24px) clamp(14px, 1.2vw, 20px); border: 1px solid var(--line); border-top: 2px solid var(--ink-muted); background: rgba(255,255,255,0.8); }
+  .stk-card.main { border-top-color: var(--cyan); background: rgba(2,132,199,0.06); }
+  .stk-role { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+  .stk-card.main .stk-role { color: var(--cyan); }
+  .stk-name { margin-top: 8px; min-height: 2.5em; font-family: var(--font-display); font-size: clamp(18px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: var(--ink); }
+  .stk dl { margin-top: 14px; }
+  .stk dt { margin-top: 12px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+  .stk dd { margin-top: 4px; font-size: clamp(13px, 1.05vw, 15px); line-height: 1.45; color: var(--ink-soft); }
+
+  /* Q&A appendix: SWOT */
+  .swot { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--line); border: 1px solid var(--line); align-self: stretch; max-height: 62vh; }
+  .swot-q { padding: clamp(16px, 2.6vh, 28px) clamp(20px, 2vw, 32px); background: var(--bg); }
+  .swot-q.s, .swot-q.o { background: #f6fafd; }
+  .swot-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; font-family: var(--font-display); font-size: clamp(19px, 1.7vw, 24px); font-weight: 600; color: var(--ink); }
+  .swot-h span { font-size: clamp(30px, 2.8vw, 42px); line-height: 1; color: var(--cyan); }
+  .swot-q.w .swot-h span, .swot-q.t .swot-h span { color: var(--ink-muted); }
+  .swot ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .swot li { position: relative; padding-left: 18px; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.45; color: var(--ink-soft); }
+  .swot li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 8px; height: 1px; background: var(--cyan); }
+
+  /* Q&A appendix: risks */
+  .risk-wrap { display: flex; flex-direction: column; justify-content: center; }
+  .risk { width: 100%; border-collapse: collapse; }
+  .risk th, .risk td { padding: clamp(10px, 1.8vh, 16px) 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .risk thead th { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); border-bottom-color: rgba(15,23,42,0.16); }
+  .risk thead th:nth-child(1) { width: 32%; }
+  .risk thead th:nth-child(2) { width: 12%; }
+  .risk tbody th { font-family: var(--font-display); font-size: clamp(16px, 1.4vw, 20px); font-weight: 600; color: var(--ink); }
+  .risk td { font-size: clamp(14px, 1.15vw, 17px); line-height: 1.45; color: var(--ink-soft); }
+  .lvl { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+  .lvl::before { content: ''; width: 24px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cyan) var(--f), #e2e8f0 var(--f)); }
+  .lvl.hi { --f: 100%; } .lvl.md { --f: 66%; } .lvl.lo { --f: 33%; }
+  @media (max-width: 960px) { .stk { grid-template-columns: 1fr 1fr; } .swot { grid-template-columns: 1fr; grid-template-rows: none; max-height: none; } }
+
+  @media (max-width: 960px) { .kano, .kano-list { grid-template-columns: 1fr; } .qcmp thead th { font-size: 9px; letter-spacing: 0.04em; } }
   .sol-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
   .sol-img.contain img { object-fit: contain; }
   .sol:hover .sol-img img { transform: scale(1.03); }
@@ -1029,6 +1105,186 @@
       <div class="end-thanks reveal ed3"><span class="end-line"></span>Thank you<span class="end-line"></span></div>
     </div>
   </section>
+
+  <!-- ============ Q&A APPENDIX (after the closing; press Q to jump here and Q again to go back) ============ -->
+
+  <!-- Q&A 01 · KANO MODEL -->
+  <section class="slide slide-page appendix" data-scene="page" data-chapter="Q&amp;A · Kano model">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Q&amp;A · Kano model</div>
+        <h2 class="page-title reveal d2">What users <em>expect</em>, and what <em>delights</em> them</h2>
+      </header>
+      <div class="page-body kano">
+        <figure class="kano-fig reveal d3">
+          <svg viewBox="0 0 560 432" role="img" aria-label="Kano model: satisfaction against how fully a feature is implemented, with attractive, performance, must-be, indifferent and reverse curves">
+            <line class="kano-axis" x1="40" y1="210" x2="540" y2="210" />
+            <line class="kano-axis" x1="290" y1="16" x2="290" y2="404" />
+            <text class="kano-ax" x="296" y="28">Satisfied</text>
+            <text class="kano-ax" x="296" y="400">Dissatisfied</text>
+            <text class="kano-ax" x="40" y="428">← Absent</text>
+            <text class="kano-ax" x="540" y="428" text-anchor="end">Fully implemented →</text>
+            <path class="kc" stroke="#94a3b8" stroke-dasharray="6 6" d="M60,210 L520,210"><title>Indifferent: no effect on satisfaction</title></path>
+            <path class="kc" stroke="#1baf7a" d="M60,392 C130,268 250,232 520,224"><title>Must-be: missing it angers users, having it is just expected</title></path>
+            <path class="kc" stroke="#eb6834" d="M60,384 L500,52"><title>Performance: the more, the better</title></path>
+            <path class="kc" stroke="#2a78d6" d="M60,206 C330,200 450,150 520,30"><title>Attractive: unexpected, delights users</title></path>
+            <path class="kc" stroke="#eda100" d="M60,120 C250,150 400,250 520,330"><title>Reverse: the more there is, the less users like it</title></path>
+            <circle class="kd" cx="520" cy="30" r="5" fill="#2a78d6" /><text class="kl" x="512" y="20" text-anchor="end">Attractive</text>
+            <circle class="kd" cx="500" cy="52" r="5" fill="#eb6834" /><text class="kl" x="408" y="110" text-anchor="end">Performance</text>
+            <circle class="kd" cx="520" cy="224" r="5" fill="#1baf7a" /><text class="kl" x="512" y="248" text-anchor="end">Must-be</text>
+            <text class="kl muted" x="512" y="200" text-anchor="end">Indifferent</text>
+            <circle class="kd" cx="520" cy="330" r="5" fill="#eda100" /><text class="kl" x="512" y="352" text-anchor="end">Reverse</text>
+          </svg>
+        </figure>
+        <div class="kano-list reveal d4">
+          <div class="kcat">
+            <div class="kcat-h"><i style="background:#2a78d6"></i>Attractive<span>delighters</span></div>
+            <ul><li>Sea animal reveal with fun facts</li><li>Bio-inspired horseshoe-crab robot</li><li>One stick, many robots</li><li>Play from phone, tablet, computer or the Base</li></ul>
+          </div>
+          <div class="kcat">
+            <div class="kcat-h"><i style="background:#eb6834"></i>Performance<span>more is better</span></div>
+            <ul><li>Litter collected per run</li><li>Battery life and run time</li><li>Robots running at once</li><li>Control response</li></ul>
+          </div>
+          <div class="kcat">
+            <div class="kcat-h"><i style="background:#1baf7a"></i>Must-be<span>expected</span></div>
+            <ul><li>Safe around beachgoers</li><li>Moves reliably on soft sand</li><li>Weather and salt resistant</li><li>Easy to start, no training</li></ul>
+          </div>
+          <div class="kcat">
+            <div class="kcat-h"><i style="background:#94a3b8"></i>Indifferent<span>no effect</span></div>
+            <ul><li>Visitor accounts and login</li><li>Detailed robot telemetry</li></ul>
+          </div>
+          <div class="kcat">
+            <div class="kcat-h"><i style="background:#eda100"></i>Reverse<span>avoid</span></div>
+            <ul><li>Long tutorial before playing</li><li>Loud robots disturbing beachgoers</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="source reveal d5">Team assessment · to be validated with a user survey</div>
+    </div>
+  </section>
+
+  <!-- Q&A 02 · COMPARISON WITH EXISTING SOLUTIONS -->
+  <section class="slide slide-page appendix" data-scene="page" data-chapter="Q&amp;A · Comparison">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Q&amp;A · Comparison</div>
+        <h2 class="page-title reveal d2">How ATLANDIS <em>compares</em></h2>
+        <p class="page-lead reveal d2">Existing solutions either clean the beach or teach about it. ATLANDIS does both, on site.</p>
+      </header>
+      <div class="page-body cmp-wrap reveal d3">
+        <table class="qcmp">
+          <thead>
+            <tr><th></th><th>Cleans the beach</th><th>Low staff effort</th><th>Public takes part</th><th>Teaches marine life</th><th>On the beach</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Manual clean-up</th><td class="y" title="Yes"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td><td class="p" title="Partly"><i class="dot"></i></td><td class="p" title="Partly"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td></tr>
+            <tr><th>Cleaning robots</th><td class="y" title="Yes"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td></tr>
+            <tr><th>ETV programmes</th><td class="n" title="No"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td></tr>
+            <tr><th>Workshops</th><td class="p" title="Partly"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td></tr>
+            <tr><th>Government promotion</th><td class="n" title="No"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td><td class="p" title="Partly"><i class="dot"></i></td><td class="n" title="No"><i class="dot"></i></td></tr>
+            <tr class="us"><th>ATLANDIS</th><td class="y" title="Yes"><i class="dot"></i></td><td class="p" title="Partly: needs on-site supervision"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td><td class="y" title="Yes"><i class="dot"></i></td></tr>
+          </tbody>
+        </table>
+        <div class="qcmp-key"><span><b class="y"><i class="dot"></i></b>Yes</span><span><b class="p"><i class="dot"></i></b>Partly</span><span><b class="n"><i class="dot"></i></b>No</span></div>
+      </div>
+      <div class="source reveal d5">Team assessment · ATLANDIS still needs on-site supervision, hence beaches with lifeguards</div>
+    </div>
+  </section>
+
+  <!-- Q&A 03 · STAKEHOLDER VALUE MAP -->
+  <section class="slide slide-page appendix" data-scene="page" data-chapter="Q&amp;A · Stakeholders">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Q&amp;A · Stakeholders</div>
+        <h2 class="page-title reveal d2">Who <em>pays</em>, who <em>plays</em>, who <em>gains</em></h2>
+      </header>
+      <div class="page-body stk reveal d3">
+        <div class="stk-card main">
+          <div class="stk-role">Customer</div>
+          <div class="stk-name">LCSD</div>
+          <dl><dt>Does</dt><dd>Buys the system and places a Base at each beach</dd><dt>Gets</dt><dd>Cleaner beaches with less manual work, and a new draw for visitors</dd></dl>
+        </div>
+        <div class="stk-card">
+          <div class="stk-role">On site</div>
+          <div class="stk-name">Lifeguards &amp; beach staff</div>
+          <dl><dt>Does</dt><dd>Supervises the robots and empties the bin</dd><dt>Gets</dt><dd>Fewer litter patrols on foot</dd></dl>
+        </div>
+        <div class="stk-card">
+          <div class="stk-role">Users</div>
+          <div class="stk-name">Beach visitors &amp; families</div>
+          <dl><dt>Does</dt><dd>Drives the robots and collects litter</dd><dt>Gets</dt><dd>A hands-on game at the beach, and a sea animal to meet</dd></dl>
+        </div>
+        <div class="stk-card">
+          <div class="stk-role">Educators</div>
+          <div class="stk-name">Schools &amp; teachers</div>
+          <dl><dt>Does</dt><dd>Brings classes on beach field trips</dd><dt>Gets</dt><dd>An outdoor lesson on marine conservation</dd></dl>
+        </div>
+        <div class="stk-card">
+          <div class="stk-role">Beneficiary</div>
+          <div class="stk-name">Marine life</div>
+          <dl><dt>Does</dt><dd>&mdash;</dd><dt>Gets</dt><dd>Less plastic on the shore and in the sea</dd></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q&A 04 · SWOT -->
+  <section class="slide slide-page appendix" data-scene="page" data-chapter="Q&amp;A · SWOT">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Q&amp;A · SWOT</div>
+        <h2 class="page-title reveal d2">Strengths, weaknesses, <em>opportunities</em>, threats</h2>
+      </header>
+      <div class="page-body swot reveal d3">
+        <div class="swot-q s"><div class="swot-h"><span>S</span>Strengths</div><ul>
+          <li>Cleans and teaches in one system</li>
+          <li>Hands-on and fun, so the public joins in</li>
+          <li>Controlled from any device, or the Base</li>
+          <li>Robots modelled on local sea animals</li></ul></div>
+        <div class="swot-q w"><div class="swot-h"><span>W</span>Weaknesses</div><ul>
+          <li>Still a prototype, no physical Base yet</li>
+          <li>Robot can get stuck in soft sand</li>
+          <li>Needs on-site supervision</li>
+          <li>Run time limited by battery</li></ul></div>
+        <div class="swot-q o"><div class="swot-h"><span>O</span>Opportunities</div><ul>
+          <li>Coastal litter up six-fold since 2010</li>
+          <li>Schools looking for outdoor eco-education</li>
+          <li>Partner with NGOs that run clean-ups</li>
+          <li>Solar charging and a family of robots</li></ul></div>
+        <div class="swot-q t"><div class="swot-h"><span>T</span>Threats</div><ul>
+          <li>Sand, salt water and sun wear the hardware</li>
+          <li>Vandalism or misuse by visitors</li>
+          <li>Long public procurement and budget cycles</li>
+          <li>Novelty may fade for repeat visitors</li></ul></div>
+      </div>
+      <div class="source reveal d5">Team assessment · coastal litter trend from EPD Clean Shorelines, 2010–2025</div>
+    </div>
+  </section>
+
+  <!-- Q&A 05 · RISKS & MITIGATION -->
+  <section class="slide slide-page appendix" data-scene="page" data-chapter="Q&amp;A · Risks">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Q&amp;A · Risks</div>
+        <h2 class="page-title reveal d2">What could go wrong, and <em>our answer</em></h2>
+      </header>
+      <div class="page-body risk-wrap reveal d3">
+        <table class="risk">
+          <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+          <tbody>
+            <tr><th>Robot bumps into a beachgoer</th><td><span class="lvl hi">High</span></td><td>Slow speed and a light shell; only at beaches with lifeguards, under supervision</td></tr>
+            <tr><th>Gets stuck in soft sand</th><td><span class="lvl md">Medium</span></td><td>Assist wheel and a raised shell, found in prototype testing</td></tr>
+            <tr><th>Sand, salt water and sun damage</th><td><span class="lvl md">Medium</span></td><td>Sealed shell; robots return to the Base after every run</td></tr>
+            <tr><th>Picks up shells or sea life</th><td><span class="lvl md">Medium</span></td><td>The player chooses what to collect; AI recognition planned</td></tr>
+            <tr><th>Vandalism or theft</th><td><span class="lvl md">Medium</span></td><td>Robots are stored inside the closed Base when not in use</td></tr>
+            <tr><th>Battery runs out mid-run</th><td><span class="lvl lo">Low</span></td><td>Robots recharge in the Base; solar charging planned</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="source reveal d5">Team assessment · mitigations combine prototype findings and planned features</div>
+    </div>
+  </section>
+
 
 </main>
 
@@ -2061,6 +2317,8 @@ const btnNext = document.getElementById('btnNext');
 const sceneOf = (i) => slides[i].dataset.scene || 'page';
 const IS3D = new Set(['overview', 'control', 'clean', 'edu', 'end']);
 const FEATURE = ['control', 'clean', 'edu']; // order = chapter index items (#fnRow)
+const MAIN_COUNT = (() => { const i = slides.findIndex((s) => s.classList.contains('appendix')); return i < 0 ? slides.length : i; })();
+let qaReturnTo = null; // slide to return to when leaving the Q&A appendix with Q
 
 // debug: jump the overview shot to time t (s), e.g. __overviewSeek(6)
 window.__overviewSeek = (t) => { if (sceneNow !== 'overview') goToSlide(slides.findIndex((s) => s.dataset.scene === 'overview')); shot.active = true; shot.done = false; controls.enabled = false; shot.t = Math.max(0, Math.min(SHOT.dur - 0.01, t)); SHOT.cues.forEach(([at, sel]) => setCueVisible(sel, shot.t >= at)); };
@@ -2135,9 +2393,13 @@ function goToSlide(index) {
 
   applyScene(scene, sceneNow, prev > next);
 
-  const pct = ((currentSlide + 1) / slides.length) * 100;
+  // the Q&A appendix sits after the closing and is not counted as part of the talk
+  const inAppx = currentSlide >= MAIN_COUNT;
+  const pct = Math.min(1, (currentSlide + 1) / MAIN_COUNT) * 100;
   progressFill.style.width = `${pct}%`;
-  slideCounter.innerHTML = `${String(currentSlide + 1).padStart(2, '0')} <span>/ ${String(slides.length).padStart(2, '0')}</span>`;
+  slideCounter.innerHTML = inAppx
+    ? `Q&amp;A ${currentSlide - MAIN_COUNT + 1} <span>/ ${slides.length - MAIN_COUNT}</span>`
+    : `${String(currentSlide + 1).padStart(2, '0')} <span>/ ${String(MAIN_COUNT).padStart(2, '0')}</span>`;
   btnPrev.disabled = currentSlide === 0;
   btnNext.disabled = currentSlide === slides.length - 1;
 }
@@ -2182,7 +2444,10 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'Home') {
     goToSlide(0);
   } else if (e.key === 'End') {
-    goToSlide(slides.length - 1);
+    goToSlide(MAIN_COUNT - 1); // the closing slide, not the appendix
+  } else if ((e.key === 'q' || e.key === 'Q') && MAIN_COUNT < slides.length) {
+    if (currentSlide < MAIN_COUNT) { qaReturnTo = currentSlide; goToSlide(MAIN_COUNT); }
+    else { goToSlide(qaReturnTo ?? MAIN_COUNT - 1); qaReturnTo = null; }
   } else if (e.key === 'h' || e.key === 'H') {
     toggleUI();
   } else if (e.key === 'r' || e.key === 'R') {
