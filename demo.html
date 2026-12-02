@@ -472,7 +472,7 @@
   #resultFrame.show { opacity: 1; }
   #resultActions {
     position: fixed; left: 0; right: 0; bottom: 22px; z-index: 40;
-    display: flex; gap: 12px; justify-content: center;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 0 16px;
     opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease;
     pointer-events: none;
   }
@@ -484,6 +484,9 @@
     box-shadow: 0 4px 14px rgba(20, 50, 58, 0.18);
   }
   #resultActions button.primary { background: #14323a; color: #fff; }
+  body.result-open .hud-controls { opacity: 0; pointer-events: none; } /* result buttons take the bottom bar's place */
+  #resultActions .result-sep { width: 1.5px; align-self: stretch; margin: 4px 6px; background: rgba(20, 50, 58, 0.3); }
+  #resultActions button[data-result-n].active { background: #2a7d8c; border-color: #2a7d8c; color: #fff; }
   #resultActions button:hover { transform: translateY(-1px); }
 </style>
 </head>
@@ -511,6 +514,11 @@
 <div id="resultActions">
   <button id="btnResultAgain" class="primary">↻ Play again</button>
   <button id="btnResultClose">Back to console</button>
+  <span class="result-sep"></span>
+  <button data-result-n="1" title="Key 1">1 · Hermit Crab</button>
+  <button data-result-n="3" title="Key 2">2 · Sand Star</button>
+  <button data-result-n="5" title="Key 3">3 · Jellyfish</button>
+  <button data-result-n="7" title="Key 4">4 · Sweetlips</button>
 </div>
 
 <!-- Director's Debug Frame-by-Frame Timeline Scrubber -->
@@ -1701,7 +1709,9 @@ function showResult(n) {
   resultActions.classList.remove('show');
   if (!ensureResultOnScreen()) { resultOpen = false; return; }
   resultFrame.src = `result/index.html?embed=1&bottles=${n}&t=${Date.now()}`;
+  document.querySelectorAll('[data-result-n]').forEach((b) => b.classList.toggle('active', +b.dataset.resultN === RESULT_TIER[resultTierOf(n)]));
   resultCss.visible = true;
+  document.body.classList.add('result-open');
   requestAnimationFrame(() => resultFrame.classList.add('show'));
   setCameraFOV(44);
   camLerpTarget = screenCamShot();
@@ -1714,6 +1724,7 @@ function closeResult(playAgain) {
   clearTimeout(resultFallbackTimer);
   resultFrame.classList.remove('show');
   resultActions.classList.remove('show');
+  document.body.classList.remove('result-open');
   setTimeout(() => { if (!resultOpen) { resultFrame.src = 'about:blank'; resultCss.visible = false; } }, 700);
   spawnBeachTrash();           // fresh beach for the next run
   if (playAgain) scrActivate('play');
@@ -1727,6 +1738,25 @@ window.addEventListener('message', (e) => {
 });
 document.getElementById('btnResultAgain').addEventListener('click', () => closeResult(true));
 document.getElementById('btnResultClose').addEventListener('click', () => closeResult(false));
+// Presenter control: show any of the four result animals on demand
+// (buttons on the result screen, or keys 1-4: hermit crab / sand star / jellyfish / sweetlips)
+const RESULT_TIER = [1, 3, 5, 7];
+function resultTierOf(n) { let i = 0; RESULT_TIER.forEach((t, k) => { if (n >= t) i = k; }); return i; }
+document.querySelectorAll('[data-result-n]').forEach((b) => b.addEventListener('click', () => showResult(+b.dataset.resultN)));
+function showResultTierKey(e) { // returns true if handled
+  const i = ['1', '2', '3', '4'].indexOf(e.key);
+  if (i < 0 || e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (!resultOpen) {
+    if (robotState === 'EPIC_LAUNCH') return false;
+    if (GAME.active) { // leave the current run without counting it
+      GAME.active = false;
+      GAME.carried.forEach((m) => crabGroup.remove(m)); GAME.carried = [];
+      SCR.mode = 'home'; SCR.sel = 0;
+    }
+  }
+  showResult(RESULT_TIER[i]);
+  return true;
+}
 
 function updateBeachGame(dt) {
   if (!GAME.active || robotState !== 'DEPLOYED') return;
@@ -2896,6 +2926,7 @@ document.getElementById('btnY').addEventListener('click', triggerY);
 document.getElementById('btnZ').addEventListener('click', triggerZ);
 
 window.addEventListener('keydown', (e) => {
+  if (!e.repeat && showResultTierKey(e)) { e.preventDefault(); return; }
   if (resultOpen) { // result screen owns the keyboard
     if (e.key === 'Escape') closeResult(false);
     else if (e.key === 'Enter' && resultActions.classList.contains('show')) closeResult(true);

@@ -521,6 +521,11 @@
   .facts b { display: block; margin-bottom: 6px; font-family: var(--font-display); font-size: clamp(19px, 1.7vw, 24px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
   .clip { width: 100%; height: clamp(200px, 29vh, 300px); background: #0f172a; overflow: hidden; }
   .clip video { display: block; height: 100%; width: 100%; object-fit: cover; }
+  .clip.click-play { position: relative; cursor: pointer; }
+  .clip.click-play::after { content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+    background: rgba(15,23,42,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center / 34px no-repeat;
+    pointer-events: none; transition: opacity .2s; }
+  .clip.click-play.playing::after { opacity: 0; }
   .issues { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(20px, 2.6vw, 40px); margin-top: clamp(14px, 2.4vh, 24px); }
   .iss-g { margin: 0 0 4px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
   .issues ol { list-style: none; }
@@ -768,7 +773,7 @@
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Team</div>
-        <h2 class="page-title reveal d2">The people behind <em>ATLANDIS</em>.</h2>
+        <h2 class="page-title reveal d2">The people behind <em>ATLANDIS</em></h2>
       </header>
       <div class="page-body team" style="align-content: center;">
         <div class="member reveal d2"><div class="ph"><img src="./assets/team/hannah.jpg" alt="Hannah" /></div><div class="member-name">Hannah</div><div class="member-full">ZHU Ruihan</div><div class="member-tags"><span>#UI/UX</span><span>#software</span></div></div>
@@ -785,7 +790,7 @@
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Background Research</div>
-        <h2 class="page-title reveal d2">Beach <em>litter</em>.</h2>
+        <h2 class="page-title reveal d2">Beach <em>litter</em></h2>
       </header>
       <div class="page-body litter">
         <div class="litter-chart reveal d3">
@@ -806,7 +811,7 @@
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Existing Solutions · 01 / 02</div>
-        <h2 class="page-title reveal d2">Eco-<em>education</em>.</h2>
+        <h2 class="page-title reveal d2">Eco-<em>education</em></h2>
         <p class="page-lead reveal d2">How the public learns about the ocean today.</p>
       </header>
       <div class="page-body sols sols-3">
@@ -815,12 +820,12 @@
           <figcaption><span class="sol-n">01</span><div class="sol-t">ETV programmes</div><div class="sol-d">Ocean-themed Educational Television programmes, used in class.</div></figcaption>
         </figure>
         <figure class="sol reveal d4">
-          <div class="sol-img"><img src="./assets/research/workshop.webp" alt="" /></div>
-          <figcaption><span class="sol-n">02</span><div class="sol-t">Workshops</div><div class="sol-d">Beach clean-up workshops run by schools, NGOs and companies.</div></figcaption>
+          <div class="sol-img contain"><img src="./assets/research/gov-promo.webp" alt="" /></div>
+          <figcaption><span class="sol-n">02</span><div class="sol-t">Government promotion</div><div class="sol-d">Campaigns and reading materials on keeping the coast clean.</div></figcaption>
         </figure>
         <figure class="sol reveal d5">
-          <div class="sol-img contain"><img src="./assets/research/gov-promo.webp" alt="" /></div>
-          <figcaption><span class="sol-n">03</span><div class="sol-t">Government promotion</div><div class="sol-d">Campaigns and reading materials on keeping the coast clean.</div></figcaption>
+          <div class="sol-img"><img src="./assets/research/workshop.webp" alt="" /></div>
+          <figcaption><span class="sol-n">03</span><div class="sol-t">Workshops</div><div class="sol-d">Beach clean-up workshops run by schools, NGOs and companies.</div></figcaption>
         </figure>
       </div>
       <div class="source reveal d6">Sources: Education Bureau (EDB) · Hong Kong Educational Television (ETV)</div>
@@ -832,7 +837,7 @@
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Existing Solutions · 02 / 02</div>
-        <h2 class="page-title reveal d2">Beach <em>cleaning</em>.</h2>
+        <h2 class="page-title reveal d2">Beach <em>cleaning</em></h2>
         <p class="page-lead reveal d2">How litter is removed from beaches today.</p>
       </header>
       <div class="page-body sols sols-2">
@@ -870,7 +875,7 @@
   <section class="slide slide-feature" data-scene="control" data-chapter="Base Intro">
     <div class="feat-col">
       <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>01 / Robot Control</div>
-      <h2 class="feat-title reveal fd2">One stick.<br /><em>Many</em> robots.</h2>
+      <h2 class="feat-title reveal fd2">One stick<br /><em>Many</em> robots</h2>
     </div>
   </section>
 
@@ -878,7 +883,7 @@
   <section class="slide slide-feature" data-scene="clean" data-chapter="Base Intro">
     <div class="feat-col">
       <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>02 / Beach Clean-up</div>
-      <h2 class="feat-title reveal fd2">Roll out.<br /><em>Clean</em> up.</h2>
+      <h2 class="feat-title reveal fd2">Roll out<br /><em>Clean</em> up</h2>
     </div>
   </section>
 
@@ -886,7 +891,7 @@
   <section class="slide slide-feature" data-scene="edu" data-chapter="Base Intro">
     <div class="feat-col">
       <div class="feat-eyebrow reveal fd1"><span class="feat-eyebrow-line"></span>03 / Education</div>
-      <h2 class="feat-title reveal fd2">Bring marine conservation education <em>beyond classrooms</em>.</h2>
+      <h2 class="feat-title reveal fd2">Bring marine conservation education <em>beyond classrooms</em></h2>
     </div>
   </section>
 
@@ -916,7 +921,7 @@
         </div>
         <div class="duo-col reveal d4">
           <div class="duo-head"><span>Robot</span><span class="duo-tag">Working prototype</span></div>
-          <div class="clip"><video autoplay muted loop playsinline><source src="./assets/research/robot-prototype.webm" type="video/webm" /><source src="./assets/research/robot-prototype.mp4" type="video/mp4" /></video></div>
+          <div class="clip click-play" title="Click to play / pause"><video muted loop playsinline preload="auto"><source src="./assets/research/robot-prototype.webm" type="video/webm" /><source src="./assets/research/robot-prototype.mp4" type="video/mp4" /></video></div>
           <div class="issues">
             <div>
               <div class="iss-g">Shell</div>
@@ -943,7 +948,7 @@
     <div class="page">
       <header class="page-head">
         <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Progress · 02 / 02</div>
-        <h2 class="page-title reveal d2">What comes <em>next</em>.</h2>
+        <h2 class="page-title reveal d2">What comes <em>next</em></h2>
       </header>
       <div class="page-body duo">
         <div class="duo-col reveal d3">
@@ -970,7 +975,7 @@
   <section class="slide slide-end" data-scene="end" data-chapter="">
     <div class="end-col">
       <div class="end-eyebrow reveal ed1">ATLANDIS</div>
-      <h2 class="end-title reveal ed2">Cleaner beaches.<br /><em>Curious</em> minds.</h2>
+      <h2 class="end-title reveal ed2">Cleaner beaches<br /><em>Curious</em> minds</h2>
       <div class="end-thanks reveal ed3"><span class="end-line"></span>Thank you<span class="end-line"></span></div>
     </div>
   </section>
@@ -2087,6 +2092,13 @@ function goToSlide(index) {
   btnNext.disabled = currentSlide === slides.length - 1;
 }
 
+// Robot prototype clip: click to play / pause (no autoplay)
+document.querySelectorAll('.clip.click-play').forEach((clip) => {
+  const v = clip.querySelector('video');
+  clip.addEventListener('click', (e) => { e.stopPropagation(); if (v.paused) v.play(); else v.pause(); });
+  v.addEventListener('play', () => clip.classList.add('playing'));
+  v.addEventListener('pause', () => clip.classList.remove('playing'));
+});
 btnPrev.addEventListener('click', () => goToSlide(currentSlide - 1));
 btnNext.addEventListener('click', () => goToSlide(currentSlide + 1));
 
