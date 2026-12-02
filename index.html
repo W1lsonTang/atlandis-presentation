@@ -522,6 +522,7 @@
   .clip { width: 100%; height: clamp(200px, 29vh, 300px); background: #0f172a; overflow: hidden; }
   .clip video { display: block; height: 100%; width: 100%; object-fit: cover; }
   .clip.click-play { position: relative; cursor: pointer; }
+  .slide.active .clip.click-play { pointer-events: auto; } /* slides are click-through by default */
   .clip.click-play::after { content: ''; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
     background: rgba(15,23,42,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center / 34px no-repeat;
     pointer-events: none; transition: opacity .2s; }
@@ -548,6 +549,17 @@
   .sol-img { overflow: hidden; background: #eef3f7; border: 1px solid var(--line); }
   .sols-3 .sol-img { aspect-ratio: 5 / 4; max-height: 44vh; }
   .sols-2 .sol-img { aspect-ratio: 16 / 10; max-height: 46vh; }
+
+  /* Target: location | customer */
+  .tgt { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); align-items: start; align-content: center; }
+  .tgt-list { list-style: none; display: flex; flex-direction: column; }
+  .tgt-list li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: clamp(16px, 2.6vh, 26px) 0; border-bottom: 1px solid var(--line); }
+  .tgt-list li:first-child { padding-top: 4px; }
+  .tgt-list li:last-child { border-bottom: 0; }
+  .tgt-list .sol-n { padding-top: 8px; }
+  .tgt-t { font-family: var(--font-display); font-size: clamp(20px, 1.9vw, 28px); font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; color: var(--ink); }
+  .tgt-logo { display: block; height: clamp(60px, 9vh, 92px); width: auto; margin-top: clamp(12px, 2vh, 18px); }
+  @media (max-width: 960px) { .tgt { grid-template-columns: 1fr; } }
   .sol-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
   .sol-img.contain img { object-fit: contain; }
   .sol:hover .sol-img img { transform: scale(1.03); }
@@ -798,8 +810,8 @@
           <div class="chart-box" id="litterLine"></div>
         </div>
         <div class="figures">
-          <div class="figure reveal d4"><div class="fig-n">×6</div><div class="fig-l">more litter collected on non-gazetted coast since 2010</div></div>
-          <div class="figure reveal d5"><div class="fig-n ink">38,132</div><div class="fig-l">plastic bottles found in 2024, the most common item</div></div>
+          <div class="figure reveal d4"><div class="fig-n">38,132</div><div class="fig-l">plastic bottles found in 2024, the most common item</div></div>
+          <div class="figure reveal d5"><div class="fig-n ink">3,028 t</div><div class="fig-l">of beach litter collected in Hong Kong in 2025</div></div>
         </div>
       </div>
       <div class="source reveal d6">Sources: <a href="https://www.epd.gov.hk/epd/clean_shorelines/files/2025_see_data/Textversion2025_TC_2025.pdf" target="_blank" rel="noopener">EPD Clean Shorelines, 2010–2025</a> · Here In Nature (在山田海), 2024</div>
@@ -849,6 +861,44 @@
           <div class="sol-img"><img src="./assets/research/robot-1.webp" alt="" /></div>
           <figcaption><span class="sol-n">02</span><div class="sol-t">Cleaning robots</div><div class="sol-d">Tracked machines sieve the sand and collect litter, driven remotely or on their own.</div></figcaption>
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARGET: location + customer -->
+  <section class="slide slide-page" data-scene="page" data-chapter="Target">
+    <div class="page">
+      <header class="page-head">
+        <div class="feat-eyebrow reveal d1"><span class="feat-eyebrow-line"></span>Target</div>
+        <h2 class="page-title reveal d2">Target <em>location</em> &amp; <em>customer</em></h2>
+        <p class="page-lead reveal d2">Where ATLANDIS is deployed, and who would run it.</p>
+      </header>
+      <div class="page-body tgt">
+        <div class="tgt-col reveal d3">
+          <div class="duo-head"><span>Location</span><span class="duo-tag">Where</span></div>
+          <ol class="tgt-list">
+            <li>
+              <span class="sol-n">01</span>
+              <div class="tgt-t">Public beaches with lifeguards</div>
+            </li>
+          </ol>
+        </div>
+        <div class="tgt-col reveal d4">
+          <div class="duo-head"><span>Customer</span><span class="duo-tag">Who</span></div>
+          <ol class="tgt-list">
+            <li>
+              <span class="sol-n">01</span>
+              <div>
+                <div class="tgt-t">Leisure and Cultural Services Department</div>
+                <img class="tgt-logo" src="./assets/research/lcsd-logo.png" alt="Leisure and Cultural Services Department logo" />
+              </div>
+            </li>
+            <li>
+              <span class="sol-n">02</span>
+              <div class="tgt-t">Other public departments in charge of public beaches</div>
+            </li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -934,7 +984,7 @@
             <div>
               <div class="iss-g">Control</div>
               <ol>
-                <li class="iss"><span class="iss-n">i</span><span class="iss-t">Connecting method</span><span class="iss-fix">Use physical buttons</span></li>
+                <li class="iss"><span class="iss-n">i</span><span class="iss-t">Connecting method</span><span class="iss-fix">Control from phone, tablet, computer and the Base</span></li>
               </ol>
             </div>
           </div>
